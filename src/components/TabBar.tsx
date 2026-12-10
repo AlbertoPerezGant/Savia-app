@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 
 const tabs = [
   { to: '/fincas', label: 'Mapa' },
@@ -7,24 +7,15 @@ const tabs = [
   { to: '/ajustes', label: 'Ajustes' },
 ];
 
+/** NavLink matches by prefix, so sub-screens keep their section's tab marked with aria-current. */
 export function TabBar() {
-  const { pathname } = useLocation();
   return (
     <nav className="tabbar" aria-label="Navegación principal">
-      {tabs.map((tab) => {
-        const active = pathname === tab.to || pathname.startsWith(`${tab.to}/`);
-        return (
-          <NavLink
-            key={tab.to}
-            to={tab.to}
-            className="tabbar__link"
-            // Sub-screens keep their section's tab highlighted.
-            aria-current={active ? 'page' : undefined}
-          >
-            {tab.label}
-          </NavLink>
-        );
-      })}
+      {tabs.map((tab) => (
+        <NavLink key={tab.to} to={tab.to} className="tabbar__link">
+          {tab.label}
+        </NavLink>
+      ))}
     </nav>
   );
 }

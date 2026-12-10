@@ -6,7 +6,7 @@ import { Stat } from '../components/Stat';
 import { useQuery } from '../data/useQuery';
 import { farmAreaM2, farmTreeCount } from '../domain/farms';
 import { irrigationLabel } from '../domain/labels';
-import { formatArea, formatCount } from '../lib/format';
+import { formatArea, formatCount, formatDetails } from '../lib/format';
 
 export function Farm() {
   const { farmId = '' } = useParams();
@@ -31,14 +31,12 @@ export function Farm() {
           <Card key={p.id} compact>
             <div className="strong">{p.name}</div>
             <div className="muted">
-              {[
+              {formatDetails([
                 formatArea(p.areaM2),
                 formatCount(p.treeCount, 'olivo', 'olivos'),
                 p.variety,
                 p.irrigation && irrigationLabel[p.irrigation],
-              ]
-                .filter(Boolean)
-                .join(' · ')}
+              ])}
             </div>
           </Card>
         ))}

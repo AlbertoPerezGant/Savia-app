@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { cx } from '../lib/cx';
 
 type PageTitleProps = {
   title: string;
@@ -12,7 +13,7 @@ type PageTitleProps = {
 
 export function PageTitle({ title, eyebrow, back, aside, dense = Boolean(back) }: PageTitleProps) {
   return (
-    <div className={`page-title${dense ? ' page-title--dense' : ''}`}>
+    <div className={cx('page-title', dense && 'page-title--dense')}>
       <div>
         {back && (
           <Link to={back.to} className="back-link">

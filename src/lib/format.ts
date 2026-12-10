@@ -81,3 +81,6 @@ export const formatCount = (n: number, singular: string, plural: string) =>
 
 /** 2026 → "Campaña 2026/27". */
 export const formatCampaignName = (startYear: number) => `Campaña ${formatCampaign(startYear)}`;
+
+/** Joins the parts that are set with « · »: formatDetails(['4,2 ha', undefined, 'Picual']) → "4,2 ha · Picual". */
+export const formatDetails = (parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' · ');

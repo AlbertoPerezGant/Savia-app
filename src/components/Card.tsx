@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { cx } from '../lib/cx';
 
 type CardProps = {
   tone?: 'default' | 'highlight' | 'warning';
@@ -10,11 +11,12 @@ type CardProps = {
 };
 
 export function Card({ tone = 'default', compact, className, style, children }: CardProps) {
-  const classes = ['card', tone !== 'default' && `card--${tone}`, compact && 'card--compact', className]
-    .filter(Boolean)
-    .join(' ');
   return (
-    <div className={classes} style={style} role={tone === 'warning' ? 'status' : undefined}>
+    <div
+      className={cx('card', tone !== 'default' && `card--${tone}`, compact && 'card--compact', className)}
+      style={style}
+      role={tone === 'warning' ? 'status' : undefined}
+    >
       {children}
     </div>
   );

@@ -6,7 +6,7 @@ import { PageTitle } from '../components/PageTitle';
 import { useQuery } from '../data/useQuery';
 import { treeStatusLabel, treeStatusTone } from '../domain/labels';
 import type { TreeEvent } from '../domain/types';
-import { formatDate, formatKg } from '../lib/format';
+import { formatDate, formatDetails, formatKg } from '../lib/format';
 
 const eventColor: Record<TreeEvent['kind'], string> = {
   harvest: 'var(--olive-600)',
@@ -15,7 +15,7 @@ const eventColor: Record<TreeEvent['kind'], string> = {
   incident: 'var(--brown-600)',
 };
 
-const eventDetail = (e: TreeEvent) => [e.kg !== undefined && formatKg(e.kg), e.note].filter(Boolean).join(' · ');
+const eventDetail = (e: TreeEvent) => formatDetails([e.kg !== undefined && formatKg(e.kg), e.note]);
 
 export function Tree() {
   const { farmId = '', treeId = '' } = useParams();

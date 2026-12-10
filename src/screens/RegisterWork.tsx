@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { ChipGroup } from '../components/ChipGroup';
-import { Field, Select, TextInput } from '../components/Field';
+import { Field, TextInput } from '../components/Field';
 import { PageTitle } from '../components/PageTitle';
+import { ParcelSelect } from '../components/ParcelSelect';
 import { useQuery } from '../data/useQuery';
-import { parcelOptions } from '../domain/farms';
 import { workTypeLabel, workTypes } from '../domain/labels';
 import type { WorkType } from '../domain/types';
 import { useOnline } from '../hooks/useOnline';
@@ -17,7 +17,6 @@ export function RegisterWork() {
   const online = useOnline();
   const farms = useQuery((r) => r.farms.list(), []);
   if (!farms) return null;
-  const parcels = parcelOptions(farms);
 
   return (
     <form className="contents" onSubmit={(e) => e.preventDefault()}>
@@ -29,15 +28,7 @@ export function RegisterWork() {
       )}
 
       <div className="form">
-        <Field id="parcel" label="Finca · Parcela">
-          <Select id="parcel" defaultValue={parcels[0]?.value}>
-            {parcels.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <ParcelSelect id="parcel" farms={farms} />
 
         <div className="field">
           <span className="field__label" aria-hidden="true">

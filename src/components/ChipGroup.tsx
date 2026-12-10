@@ -1,6 +1,9 @@
+import { cx } from '../lib/cx';
+import type { Option } from '../lib/options';
+
 type ChipGroupProps<T extends string> = {
   label: string;
-  options: readonly { value: T; label: string }[];
+  options: readonly Option<T>[];
   value: T;
   onChange: (value: T) => void;
   size?: 'sm' | 'md';
@@ -19,16 +22,12 @@ export function ChipGroup<T extends string>({
   className,
 }: ChipGroupProps<T>) {
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className={['chip-group', wrap && 'chip-group--wrap', className].filter(Boolean).join(' ')}
-    >
+    <div role="group" aria-label={label} className={cx('chip-group', wrap && 'chip-group--wrap', className)}>
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
-          className={`chip${size === 'md' ? ' chip--md' : ''}`}
+          className={cx('chip', size === 'md' && 'chip--md')}
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
         >

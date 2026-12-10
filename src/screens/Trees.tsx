@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { Badge } from '../components/Badge';
 import { ChipGroup } from '../components/ChipGroup';
+import { NavRow } from '../components/NavRow';
 import { PageTitle } from '../components/PageTitle';
 import { useQuery } from '../data/useQuery';
 import { farmTreeCount } from '../domain/farms';
 import { treeStatusCountLabel, treeStatusLabel, treeStatusTone } from '../domain/labels';
 import type { Farm, TreeStatus } from '../domain/types';
-import { formatCount } from '../lib/format';
+import { formatCount, formatDetails } from '../lib/format';
+import { withAll } from '../lib/options';
 
 const statuses: TreeStatus[] = ['productive', 'young', 'sick'];
 
@@ -15,10 +17,10 @@ const statuses: TreeStatus[] = ['productive', 'young', 'sick'];
 function treeSummary(farm: Farm): string | undefined {
   const counts = farm.treeStatusCounts;
   if (!counts) return undefined;
-  return [
+  return formatDetails([
     formatCount(farmTreeCount(farm), 'olivo', 'olivos'),
     ...statuses.map((s) => formatCount(counts[s], ...treeStatusCountLabel[s])),
-  ].join(' · ');
+  ]);
 }
 
 export function Trees() {
@@ -37,7 +39,7 @@ export function Trees() {
 
   const parcelName = (id: string) => farm.parcels.find((p) => p.id === id)?.name ?? '';
   const visible = trees.filter((t) => parcel === 'all' || t.parcelId === parcel);
-  const options = [{ value: 'all', label: 'Todas' }, ...farm.parcels.map((p) => ({ value: p.id, label: p.name }))];
+  const options = withAll(farm.parcels.map((p) => ({ value: p.id, label: p.name })));
   const summary = treeSummary(farm);
 
   return (
@@ -57,20 +59,13 @@ export function Trees() {
       )}
       <div className="stack stack--tight stack--flush-top">
         {visible.map((t) => (
-          <Link
+          <NavRow
             key={t.id}
             to={`/fincas/${farm.id}/olivos/${t.id}`}
-            className="nav-row"
-            style={{ height: 60, fontWeight: 400 }}
-          >
-            <span>
-              <b>Olivo nº {t.number}</b>
-              <span className="nav-row__subtitle">
-                {parcelName(t.parcelId)} · Fila {t.row}
-              </span>
-            </span>
-            <Badge tone={treeStatusTone[t.status]}>{treeStatusLabel[t.status]}</Badge>
-          </Link>
+            title={<b>Olivo nº {t.number}</b>}
+            subtitle={`${parcelName(t.parcelId)} · Fila ${t.row}`}
+            aside={<Badge tone={treeStatusTone[t.status]}>{treeStatusLabel[t.status]}</Badge>}
+          />
         ))}
       </div>
       {visible.length === 0 && <p className="empty">Todavía no hay olivos registrados aquí.</p>}

@@ -1,10 +1,11 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
+import { cx } from '../lib/cx';
 
 type Variant = 'primary' | 'outline' | 'dashed';
 
 const classFor = (variant: Variant, small?: boolean, extra?: string) =>
-  ['button', `button--${variant}`, small && 'button--small', extra].filter(Boolean).join(' ');
+  cx('button', `button--${variant}`, small && 'button--small', extra);
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; small?: boolean };
 

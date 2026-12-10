@@ -5,6 +5,7 @@ import { useQuery } from '../data/useQuery';
 import { workTypeLabel } from '../domain/labels';
 import { scopeLabel } from '../domain/works';
 import { formatHours, formatMoney, formatWeek } from '../lib/format';
+import { sumBy } from '../lib/sum';
 
 export function WorkReports() {
   const data = useQuery(async (r) => {
@@ -13,8 +14,8 @@ export function WorkReports() {
   }, []);
   if (!data) return null;
   const { farms, week } = data;
-  const totalHours = week.logs.reduce((sum, l) => sum + l.hours, 0);
-  const totalCents = week.logs.reduce((sum, l) => sum + l.amountCents, 0);
+  const totalHours = sumBy(week.logs, (l) => l.hours);
+  const totalCents = sumBy(week.logs, (l) => l.amountCents);
 
   return (
     <>

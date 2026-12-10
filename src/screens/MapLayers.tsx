@@ -5,6 +5,7 @@ import { ChipGroup } from '../components/ChipGroup';
 import { PageTitle } from '../components/PageTitle';
 import { ParcelTreeMap } from '../components/ParcelTreeMap';
 import { useQuery } from '../data/useQuery';
+import { formatDetails } from '../lib/format';
 
 const baseOptions = [
   { value: 'ortho', label: 'Ortofoto' },
@@ -24,7 +25,7 @@ export function MapLayers() {
 
   return (
     <>
-      <PageTitle eyebrow={[farm.name, farm.parcels[0]?.name].filter(Boolean).join(' · ')} title="Mapa y capas" />
+      <PageTitle eyebrow={formatDetails([farm.name, farm.parcels[0]?.name])} title="Mapa y capas" />
       <ChipGroup
         label="Mapa base"
         options={baseOptions}

@@ -5,7 +5,7 @@ import { NavRow } from '../components/NavRow';
 import { PageTitle } from '../components/PageTitle';
 import { useQuery } from '../data/useQuery';
 import { farmAreaM2, farmTreeCount } from '../domain/farms';
-import { formatArea, formatCampaignName, formatCount } from '../lib/format';
+import { formatArea, formatCampaignName, formatCount, formatDetails } from '../lib/format';
 
 export function MyFarms() {
   const data = useQuery(async (r) => {
@@ -37,11 +37,11 @@ export function MyFarms() {
             key={farm.id}
             to={`/fincas/${farm.id}`}
             title={farm.name}
-            subtitle={[
+            subtitle={formatDetails([
               formatArea(farmAreaM2(farm)),
               formatCount(farm.parcels.length, 'parcela', 'parcelas'),
               formatCount(farmTreeCount(farm), 'olivo', 'olivos'),
-            ].join(' · ')}
+            ])}
             height={64}
           />
         ))}

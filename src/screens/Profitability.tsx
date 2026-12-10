@@ -2,24 +2,22 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { PageTitle } from '../components/PageTitle';
 import { ProgressBar } from '../components/ProgressBar';
+import { currentHarvest } from '../data/queries';
 import { useQuery } from '../data/useQuery';
 import { campaignTotals, marginPerHa, parcelProfitability } from '../domain/economics';
 import { findParcel } from '../domain/farms';
 import { formatArea, formatCampaignName, formatMoney, formatRate } from '../lib/format';
 import { seriesColors } from '../lib/series';
+import { sumBy } from '../lib/sum';
 
 export function Profitability() {
-  const data = useQuery(async (r) => {
-    const [campaign, farms] = await Promise.all([r.campaigns.current(), r.farms.list()]);
-    const harvest = await r.harvests.byCampaign(campaign.id);
-    return { campaign, farms, harvest };
-  }, []);
+  const data = useQuery(currentHarvest, []);
   if (!data) return null;
   const { campaign, farms, harvest } = data;
 
   const rows = parcelProfitability(farms, harvest.parcels);
   const { marginCents } = campaignTotals(harvest.parcels);
-  const areaM2 = harvest.parcels.reduce((sum, h) => sum + (findParcel(farms, h.parcelId)?.parcel.areaM2 ?? 0), 0);
+  const areaM2 = sumBy(harvest.parcels, (h) => findParcel(farms, h.parcelId)?.parcel.areaM2 ?? 0);
 
   return (
     <>

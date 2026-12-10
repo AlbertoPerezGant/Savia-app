@@ -1,8 +1,9 @@
+import { sumBy } from '../lib/sum';
 import type { Farm, Id, Parcel } from './types';
 
-export const farmAreaM2 = (farm: Farm) => farm.parcels.reduce((sum, p) => sum + p.areaM2, 0);
+export const farmAreaM2 = (farm: Farm) => sumBy(farm.parcels, (p) => p.areaM2);
 
-export const farmTreeCount = (farm: Farm) => farm.parcels.reduce((sum, p) => sum + p.treeCount, 0);
+export const farmTreeCount = (farm: Farm) => sumBy(farm.parcels, (p) => p.treeCount);
 
 export const findParcel = (farms: Farm[], parcelId: Id): { farm: Farm; parcel: Parcel } | undefined => {
   for (const farm of farms) {

@@ -1,3 +1,4 @@
+import { sumBy } from '../lib/sum';
 import { findParcel } from './farms';
 import type { Cents, Farm, ParcelHarvest } from './types';
 
@@ -9,10 +10,14 @@ export type CampaignTotals = {
 };
 
 export function campaignTotals(harvests: ParcelHarvest[]): CampaignTotals {
-  const sum = (pick: (h: ParcelHarvest) => number) => harvests.reduce((total, h) => total + pick(h), 0);
-  const incomeCents = sum((h) => h.incomeCents);
-  const expenseCents = sum((h) => h.expenseCents);
-  return { harvestKg: sum((h) => h.harvestKg), incomeCents, expenseCents, marginCents: incomeCents - expenseCents };
+  const incomeCents = sumBy(harvests, (h) => h.incomeCents);
+  const expenseCents = sumBy(harvests, (h) => h.expenseCents);
+  return {
+    harvestKg: sumBy(harvests, (h) => h.harvestKg),
+    incomeCents,
+    expenseCents,
+    marginCents: incomeCents - expenseCents,
+  };
 }
 
 /** Margin per hectare, in cents (not rounded). */

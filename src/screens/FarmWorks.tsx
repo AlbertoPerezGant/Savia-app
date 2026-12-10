@@ -9,11 +9,11 @@ import { workTypeLabel } from '../domain/labels';
 import type { WorkType } from '../domain/types';
 import { scopeInFarm } from '../domain/works';
 import { formatDate, formatMoney } from '../lib/format';
+import { withAll } from '../lib/options';
 
-const filters: { value: 'all' | WorkType; label: string }[] = [
-  { value: 'all', label: 'Todas' },
-  ...(['pruning', 'fertilizing', 'treatment'] as const).map((t) => ({ value: t, label: workTypeLabel[t] })),
-];
+const filters = withAll(
+  (['pruning', 'fertilizing', 'treatment'] as const).map((t) => ({ value: t, label: workTypeLabel[t] })),
+);
 
 export function FarmWorks() {
   const { farmId = '' } = useParams();

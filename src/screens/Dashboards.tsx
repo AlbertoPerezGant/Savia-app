@@ -5,26 +5,24 @@ import { NavRow } from '../components/NavRow';
 import { PageTitle } from '../components/PageTitle';
 import { ProgressBar } from '../components/ProgressBar';
 import { Stat } from '../components/Stat';
+import { currentHarvest } from '../data/queries';
 import { useQuery } from '../data/useQuery';
 import { campaignTotals } from '../domain/economics';
 import { findParcel } from '../domain/farms';
 import { formatCampaignName, formatKg, formatLitres, formatMoney } from '../lib/format';
+import { withAll } from '../lib/options';
 import { seriesColors } from '../lib/series';
 
 /** Top of the production bars' scale, as in the design. */
 const PRODUCTION_AXIS_KG = 9_200;
 
 export function Dashboards() {
-  const data = useQuery(async (r) => {
-    const [campaign, farms] = await Promise.all([r.campaigns.current(), r.farms.list()]);
-    const harvest = await r.harvests.byCampaign(campaign.id);
-    return { campaign, farms, harvest };
-  }, []);
+  const data = useQuery(currentHarvest, []);
   const [farm, setFarm] = useState('all');
   if (!data) return null;
   const { campaign, farms, harvest } = data;
 
-  const farmOptions = [{ value: 'all', label: 'Todas' }, ...farms.map((f) => ({ value: f.id, label: f.name }))];
+  const farmOptions = withAll(farms.map((f) => ({ value: f.id, label: f.name })));
   const totals = campaignTotals(harvest.parcels);
   const production = harvest.parcels
     .map((h, i) => ({ harvest: h, color: seriesColors[i], place: findParcel(farms, h.parcelId) }))

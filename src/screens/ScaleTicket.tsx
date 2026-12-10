@@ -1,9 +1,9 @@
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
-import { Field, Select, TextInput } from '../components/Field';
+import { Field, TextInput } from '../components/Field';
 import { PageTitle } from '../components/PageTitle';
+import { ParcelSelect } from '../components/ParcelSelect';
 import { useQuery } from '../data/useQuery';
-import { parcelOptions } from '../domain/farms';
 
 /** Placeholder for the camera view of the ticket; the highlighted line is the recognised weight. */
 function TicketScan() {
@@ -23,7 +23,6 @@ function TicketScan() {
 export function ScaleTicket() {
   const farms = useQuery((r) => r.farms.list(), []);
   if (!farms) return null;
-  const parcels = parcelOptions(farms);
 
   return (
     <form className="contents" onSubmit={(e) => e.preventDefault()}>
@@ -46,15 +45,7 @@ export function ScaleTicket() {
         <Field id="ticket-mill" label="Almacén o almazara">
           <TextInput id="ticket-mill" defaultValue="Almazara [nombre]" />
         </Field>
-        <Field id="ticket-parcel" label="Finca · Parcela">
-          <Select id="ticket-parcel" defaultValue={parcels[0]?.value}>
-            {parcels.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <ParcelSelect id="ticket-parcel" farms={farms} />
       </div>
 
       <div className="footer-actions">
