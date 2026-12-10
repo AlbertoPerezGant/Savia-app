@@ -18,6 +18,9 @@ export type Campaign = {
 
 export type Irrigation = 'dry' | 'irrigated';
 
+/** In a household, admins invite people and manage roles; members use the app. */
+export type Role = 'admin' | 'member';
+
 export type Parcel = {
   id: Id;
   farmId: Id;

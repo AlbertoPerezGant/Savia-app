@@ -1,4 +1,4 @@
-import type { Irrigation, TreeStatus, WorkType } from './types';
+import type { Irrigation, Role, TreeStatus, WorkType } from './types';
 
 export const workTypes = [
   'pruning',
@@ -41,3 +41,5 @@ export const irrigationLabel: Record<Irrigation, string> = {
 };
 
 export const documentFileLabel = { pdf: 'PDF', photo: 'foto' } as const;
+
+export const roleLabel: Record<Role, string> = { admin: 'Admin', member: 'Miembro' };

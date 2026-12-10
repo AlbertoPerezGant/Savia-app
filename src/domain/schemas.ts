@@ -52,3 +52,23 @@ export const workInputSchema = z.object({
   photos: z.array(blob).max(10, 'Como mucho 10 fotos').default([]),
 });
 export type WorkInput = z.input<typeof workInputSchema>;
+
+// ───────── Account ─────────
+
+const email = z.string().trim().min(1, 'Escribe tu correo').pipe(z.email('Ese correo no parece válido'));
+const newPassword = z.string().min(8, 'Al menos 8 caracteres');
+const displayName = z.string().trim().min(1, 'Escribe tu nombre').max(60, 'Como mucho 60 caracteres');
+const householdName = z.string().trim().min(1, 'Escribe un nombre para la familia').max(80, 'Como mucho 80 caracteres');
+/** Codes are 8 letters and digits; spaces and dashes typed by hand are ignored. */
+const inviteCode = z
+  .string()
+  .transform((value) => value.replace(/[^a-z0-9]/gi, '').toUpperCase())
+  .pipe(z.string().length(8, 'El código tiene 8 letras y números'));
+
+export const signInSchema = z.object({ email, password: z.string().min(1, 'Escribe tu contraseña') });
+export const emailSchema = z.object({ email });
+export const newPasswordSchema = z.object({ password: newPassword });
+export const newHouseholdSchema = z.object({ householdName, displayName });
+export const joinHouseholdSchema = z.object({ inviteCode, displayName });
+export const signUpSchema = newHouseholdSchema.extend({ email, password: newPassword });
+export const joinSignUpSchema = joinHouseholdSchema.extend({ email, password: newPassword });
