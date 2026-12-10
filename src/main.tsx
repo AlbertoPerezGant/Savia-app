@@ -8,10 +8,10 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { RepositoriesContext } from './data/repositories/context';
-import { createMemoryRepositories } from './data/repositories/memory';
+import { createRepositories } from './data/repositories';
 import './styles/app.css';
 
-const repositories = createMemoryRepositories();
+const repositories = createRepositories();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

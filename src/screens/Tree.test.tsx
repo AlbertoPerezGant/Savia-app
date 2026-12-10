@@ -20,13 +20,13 @@ describe('Tree', () => {
   it('redirects when the tree does not exist', async () => {
     renderScreen(<Tree />, { path: `/fincas/${farm.id}/olivos/no-existe`, pattern });
 
-    expect(await screen.findByText('Redirigido')).toBeInTheDocument();
+    expect(await screen.findByText(`Ruta /fincas/${farm.id}/olivos`)).toBeInTheDocument();
   });
 
   it('redirects when the tree belongs to another farm', async () => {
     const other = sampleData.farms[1];
     renderScreen(<Tree />, { path: `/fincas/${other.id}/olivos/${tree.id}`, pattern });
 
-    expect(await screen.findByText('Redirigido')).toBeInTheDocument();
+    expect(await screen.findByText(`Ruta /fincas/${other.id}/olivos`)).toBeInTheDocument();
   });
 });

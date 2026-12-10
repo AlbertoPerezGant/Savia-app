@@ -4,25 +4,19 @@ import type { Repositories } from './types';
 /** Copies on every read, so no caller can change the shared data by accident. */
 const read = async <T>(value: T): Promise<T> => structuredClone(value);
 
-/** Repositories backed by plain objects: the sample data by default, or test fixtures. */
-export function createMemoryRepositories(data: SampleData = sampleData): Repositories {
+export type SampleRepositories = Omit<Repositories, 'farms' | 'parcels' | 'works' | 'sampleData' | 'backup'>;
+
+/**
+ * The data that is still sample data, served from memory until its version of the
+ * roadmap moves it to the phone's database: trees (v0.5), work logs and supplies
+ * (v0.6), harvests and shares (v0.7) and documents (v0.8).
+ */
+export function createSampleRepositories(data: SampleData = sampleData): SampleRepositories {
   return {
     campaigns: { current: () => read(data.campaign) },
-    farms: {
-      list: () => read(data.farms),
-      get: (id) => read(data.farms.find((f) => f.id === id)),
-    },
     trees: {
       listByFarm: (farmId) => read(data.trees.filter((t) => t.farmId === farmId)),
       get: (id) => read(data.trees.find((t) => t.id === id)),
-    },
-    works: {
-      list: (filter = {}) =>
-        read(
-          data.works
-            .filter((w) => !filter.farmId || w.scope.farmId === filter.farmId)
-            .sort((a, b) => b.date.localeCompare(a.date)),
-        ),
     },
     workLogs: { currentWeek: () => read(data.workWeek) },
     supplies: { list: () => read(data.supplies) },
