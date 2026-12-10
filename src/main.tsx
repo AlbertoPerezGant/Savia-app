@@ -9,9 +9,11 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { RepositoriesContext } from './data/repositories/context';
 import { createRepositories } from './data/repositories';
+import { requestPersistentStorage } from './lib/storage';
 import './styles/app.css';
 
 const repositories = createRepositories();
+requestPersistentStorage();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

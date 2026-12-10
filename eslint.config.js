@@ -35,7 +35,7 @@ export default defineConfig([
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
-    files: ['*.config.{js,ts}', 'e2e/**'],
+    files: ['*.config.{js,ts}', 'e2e/**', 'scripts/**'],
     languageOptions: { globals: globals.node },
   },
   prettier,
