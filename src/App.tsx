@@ -1,0 +1,52 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AppLayout } from './components/AppLayout';
+import { Campaign } from './screens/Campaign';
+import { Dashboards } from './screens/Dashboards';
+import { DictateWork } from './screens/DictateWork';
+import { Documents } from './screens/Documents';
+import { FamilyShare } from './screens/FamilyShare';
+import { Farm } from './screens/Farm';
+import { FarmWorks } from './screens/FarmWorks';
+import { Login } from './screens/Login';
+import { MapLayers } from './screens/MapLayers';
+import { MyFarms } from './screens/MyFarms';
+import { Profitability } from './screens/Profitability';
+import { RegisterWork } from './screens/RegisterWork';
+import { ScaleTicket } from './screens/ScaleTicket';
+import { Settings } from './screens/Settings';
+import { Supplies } from './screens/Supplies';
+import { Tree } from './screens/Tree';
+import { Trees } from './screens/Trees';
+import { WorkReports } from './screens/WorkReports';
+
+export function App() {
+  return (
+    <Routes>
+      <Route index element={<Login />} />
+      <Route element={<AppLayout />}>
+        {/* Mapa */}
+        <Route path="fincas" element={<MyFarms />} />
+        <Route path="fincas/:farmId" element={<Farm />} />
+        <Route path="fincas/:farmId/mapa" element={<MapLayers />} />
+        <Route path="fincas/:farmId/olivos" element={<Trees />} />
+        <Route path="fincas/:farmId/olivos/:treeId" element={<Tree />} />
+        <Route path="fincas/:farmId/labores" element={<FarmWorks />} />
+        {/* Campaña */}
+        <Route path="campana" element={<Campaign />} />
+        <Route path="campana/labor" element={<RegisterWork />} />
+        <Route path="campana/dictar" element={<DictateWork />} />
+        <Route path="campana/vale" element={<ScaleTicket />} />
+        <Route path="campana/partes" element={<WorkReports />} />
+        <Route path="campana/insumos" element={<Supplies />} />
+        {/* Dashboards */}
+        <Route path="dashboards" element={<Dashboards />} />
+        <Route path="dashboards/rentabilidad" element={<Profitability />} />
+        <Route path="dashboards/reparto" element={<FamilyShare />} />
+        {/* Ajustes */}
+        <Route path="ajustes" element={<Settings />} />
+        <Route path="ajustes/documentos" element={<Documents />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

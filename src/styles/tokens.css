@@ -1,0 +1,55 @@
+/* Savia design tokens — taken from the "Savia — Mockups PoC" design canvas. */
+:root {
+  /* Olive greens */
+  --olive-800: #33491b; /* dark text on light green, active tab */
+  --olive-600: #4f6b2c; /* primary: header, buttons, selected chips */
+  --olive-500: #7c9446; /* second series colour */
+  --olive-100: #e3ead0; /* success/sync pill, totals card */
+
+  /* Warm accents */
+  --amber-500: #c8892b; /* sap accent, third series, voice button */
+  --brown-600: #8a4b12; /* alerts, sick trees, low stock */
+  --brown-700: #6b3a0c;
+
+  /* Neutrals */
+  --ink: #1f2a1c;
+  --muted: #5e6a57;
+  --line: #cfc9b3;
+  --line-soft: #dad5c3;
+  --track: #e8e4d3;
+  --cream: #f6f3ea;
+  --paper: #fbfaf5;
+  --white: #ffffff;
+
+  /* Status fills */
+  --status-young-bg: #f2e7a3;
+  --status-young-fg: #4a3f08;
+  --status-sick-bg: #e9cdaf;
+  --status-sick-fg: #6b3a0c;
+  --warning-bg: #f3dfb4;
+  --warning-fg: #4a3208;
+
+  /* Map surfaces */
+  --map-land: #dce3c8;
+  --map-parcel: #c9d2b0;
+  --map-parcel-fill: #b9c59a;
+  --map-topo: #e8e4d3;
+  --scanner: #2b3326;
+  --dashed: #8a9477;
+
+  /* Type */
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: Fraunces, Georgia, serif;
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 99px;
+
+  /* Layout */
+  --gutter: 20px;
+  --app-max-width: 430px;
+  --tabbar-height: 72px;
+}
