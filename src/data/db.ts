@@ -1,6 +1,7 @@
 // The phone's database (IndexedDB through Dexie): the source of truth for farms,
 // parcels and works. Every change also lands in `outbox`, in the same transaction,
-// for the v0.4 synchroniser to send. Only repositories touch this file.
+// for the synchroniser (src/data/sync) to send. Only repositories and the
+// synchroniser touch this file.
 
 import Dexie, { type EntityTable, type Transaction } from 'dexie';
 import type { Farm, Id, Parcel, Work } from '../domain/types';
@@ -18,12 +19,16 @@ export type SyncedTable = 'farms' | 'parcels' | 'works' | 'photos';
 /** A change waiting to be sent to the server. The synchroniser reads the row by id. */
 export type OutboxEntry = { seq?: number; table: SyncedTable; rowId: Id; op: 'put' | 'delete'; at: string };
 
+/** Bookkeeping that is not domain data: the household this phone syncs with, pull cursors. */
+export type MetaRow = { key: string; value: string };
+
 export class SaviaDb extends Dexie {
   farms!: EntityTable<FarmRow, 'id'>;
   parcels!: EntityTable<ParcelRow, 'id'>;
   works!: EntityTable<WorkRow, 'id'>;
   photos!: EntityTable<PhotoRow, 'id'>;
   outbox!: EntityTable<OutboxEntry, 'seq'>;
+  meta!: EntityTable<MetaRow, 'key'>;
 
   constructor(name = 'savia') {
     super(name);
@@ -34,8 +39,23 @@ export class SaviaDb extends Dexie {
       photos: 'id, workId',
       outbox: '++seq, table',
     });
+    this.version(2).stores({ meta: 'key' });
     // Runs once, when the database is created: the app opens with the sample data.
     this.on('populate', (tx) => populateSampleData(tx));
+  }
+
+  /** Deletes the farms and everything on them, pending changes and pull cursors included. */
+  clearSyncedData() {
+    return this.transaction('rw', [this.farms, this.parcels, this.works, this.photos, this.outbox, this.meta], () =>
+      Promise.all([
+        this.farms.clear(),
+        this.parcels.clear(),
+        this.works.clear(),
+        this.photos.clear(),
+        this.outbox.clear(),
+        this.meta.where('key').startsWith('cursor:').delete(),
+      ]),
+    );
   }
 }
 
