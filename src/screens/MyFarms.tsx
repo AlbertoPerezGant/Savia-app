@@ -3,11 +3,13 @@ import { ButtonLink } from '../components/Button';
 import { FarmsMap } from '../components/FarmsMap';
 import { NavRow } from '../components/NavRow';
 import { PageTitle } from '../components/PageTitle';
+import { useSyncBadge } from '../data/sync/context';
 import { useQuery } from '../data/useQuery';
 import { farmAreaM2, farmTreeCount } from '../domain/farms';
 import { formatArea, formatCampaignName, formatCount, formatDetails } from '../lib/format';
 
 export function MyFarms() {
+  const badge = useSyncBadge();
   const data = useQuery(async (r) => {
     const [campaign, farms] = await Promise.all([r.campaigns.current(), r.farms.list()]);
     return { campaign, farms };
@@ -20,7 +22,11 @@ export function MyFarms() {
       <PageTitle
         eyebrow={formatCampaignName(campaign.startYear)}
         title="Mis fincas"
-        aside={<Badge large>Sincronizado</Badge>}
+        aside={
+          <Badge large tone={badge.tone}>
+            {badge.label}
+          </Badge>
+        }
       />
       <div style={{ height: 4 }} />
       <FarmsMap />

@@ -1,10 +1,33 @@
-import { useNavigate } from 'react-router-dom';
-import { Button } from '../components/Button';
-import { Field, TextInput } from '../components/Field';
+import type { FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ButtonLink } from '../components/Button';
+import { EmailField } from '../components/EmailField';
+import { FormFooter } from '../components/FormFooter';
 import { LogoMark } from '../components/LogoMark';
+import { PasswordField } from '../components/PasswordField';
+import { useAccount } from '../data/account/context';
+import { signInSchema } from '../domain/schemas';
+import { useFormSave } from '../hooks/useFormSave';
+import { formText } from '../lib/forms';
 
 export function Login() {
   const navigate = useNavigate();
+  const { account, state } = useAccount();
+  const { errors, saving, submit } = useFormSave();
+
+  function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    // Local mode: nobody signs in, the data is on this phone.
+    if (state.status === 'local') return navigate('/fincas');
+    const text = formText(event.currentTarget);
+    const input = { email: text('email'), password: text('password') };
+    void submit(
+      signInSchema,
+      input,
+      () => account.signIn(input.email.trim(), input.password),
+      'No se ha podido entrar. Inténtalo otra vez.',
+    );
+  }
 
   return (
     <div className="app login">
@@ -18,36 +41,26 @@ export function Login() {
         </p>
       </div>
 
-      <form
-        className="login__form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          navigate('/fincas');
-        }}
-      >
-        <Field id="email" label="Correo electrónico">
-          <TextInput id="email" type="email" autoComplete="email" placeholder="nombre@correo.com" />
-        </Field>
-        <Field id="password" label="Contraseña">
-          <TextInput id="password" type="password" autoComplete="current-password" placeholder="Tu contraseña" />
-        </Field>
-        <a href="#" className="text-link">
+      <form className="login__form" onSubmit={signIn} noValidate>
+        <EmailField error={errors.email} />
+        <PasswordField error={errors.password} />
+        <Link to="/recuperar" className="text-link">
           ¿Has olvidado la contraseña?
-        </a>
-        <Button type="submit" style={{ marginTop: 4 }}>
-          Entrar
-        </Button>
+        </Link>
+        <FormFooter label="Entrar" savingLabel="Entrando…" saving={saving} error={errors.form} inline />
         <div className="muted" style={{ textAlign: 'center' }}>
           o
         </div>
-        <Button variant="outline">Entrar con código de invitación</Button>
+        <ButtonLink to="/unirse" variant="outline">
+          Entrar con código de invitación
+        </ButtonLink>
       </form>
 
       <div className="login__footer">
         ¿Primera vez?{' '}
-        <a href="#" className="text-link">
+        <Link to="/registro" className="text-link">
           Crear cuenta
-        </a>
+        </Link>
       </div>
     </div>
   );

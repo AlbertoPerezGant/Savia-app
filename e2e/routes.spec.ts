@@ -7,6 +7,10 @@ const parcelaNorte = 'af15e72f-6542-4ae2-b883-688361f9db00';
 
 const routes: [path: string, heading: string][] = [
   ['/', 'Savia'],
+  ['/registro', 'Crear cuenta'],
+  ['/unirse', 'Entrar con código'],
+  ['/recuperar', 'Recuperar contraseña'],
+  ['/nueva-contrasena', 'Nueva contraseña'],
   ['/fincas', 'Mis fincas'],
   [`/fincas/${elCollado}`, 'Finca El Collado'],
   [`/fincas/${elCollado}/mapa`, 'Mapa y capas'],

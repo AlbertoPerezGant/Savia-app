@@ -5,6 +5,8 @@ const isCI = !!process.env.CI;
 
 export default defineConfig({
   testDir: 'e2e',
+  // Sync tests need a server: playwright.sync.config.ts.
+  testIgnore: 'sync/**',
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
@@ -24,7 +26,8 @@ export default defineConfig({
   ],
   webServer: {
     // Built app, as users get it; a different port from the dev server.
-    command: `npm run build && npx vite preview --port ${port} --strictPort`,
+    // Empty Supabase variables: these tests run in local mode, whatever .env.local says.
+    command: `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build && npx vite preview --port ${port} --strictPort`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !isCI,
     timeout: 120_000,
