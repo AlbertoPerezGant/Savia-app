@@ -17,7 +17,7 @@ móviles en primavera, cerrar las cuentas en verano y llegar a la cosecha con to
 | Versión | Nombre | Fecha objetivo | En el campo |
 |---|---|---|---|
 | v0.1 | Prototipo navegable | ✅ 10 dic 2026 | Recolección 2026/27 |
-| v0.2 | Cimientos | 8 ene 2027 | Recolección |
+| v0.2 | Cimientos | ✅ 10 dic 2026 | Recolección |
 | v0.3 | Datos en el móvil, sin conexión | 5 feb 2027 | Fin de la recolección, empieza la poda |
 | v0.4 | Cuentas, familia y sincronización | 19 mar 2027 | Poda y abonado |
 | v0.5 | Mapa, parcelas y olivos | 30 abr 2027 | Tratamientos de primavera |
@@ -49,7 +49,9 @@ Hecho el 10 dic 2026. React 19 + Vite + TypeScript, las 18 pantallas del canvas,
 por pestañas y todos los datos de ejemplo en `src/data/sample.ts`. Los formularios no
 guardan nada y los mapas son dibujos SVG.
 
-## v0.2 · Cimientos (→ 8 ene 2027)
+## v0.2 · Cimientos ✅
+
+Hecho el 10 dic 2026, casi un mes antes del objetivo (8 ene 2027), con la CI en verde.
 
 Preparar el código para crecer sin romper lo que ya hay.
 
