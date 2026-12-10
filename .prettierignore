@@ -6,3 +6,7 @@ package-lock.json
 docs
 *.md
 public
+dist-sync
+playwright-report-sync
+supabase/.temp
+supabase/.branches

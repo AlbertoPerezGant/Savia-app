@@ -54,3 +54,7 @@ Desktop.ini
 # Scratch files
 *.tmp
 tmp/
+
+# Sync end-to-end build
+dist-sync/
+playwright-report-sync/

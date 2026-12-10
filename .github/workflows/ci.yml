@@ -44,3 +44,37 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  # The database and sync against a local Supabase in Docker: row level security
+  # tests (pgTAP), then two phones syncing through the built app.
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          REF: ${{ github.ref }}
+        run: |
+          git clone --no-checkout --depth 1 "$REPO_URL" .
+          git fetch --depth 1 origin "$REF"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx supabase start -x imgproxy,edge-runtime,logflare,vector,supavisor,studio
+      - run: npm run db:test
+      - name: Generated types match the migrations
+        run: npm run db:types && git diff --exit-code src/data/sync/database.types.ts
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e:sync
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-sync
+          path: |
+            playwright-report-sync
+            test-results
+          retention-days: 7
