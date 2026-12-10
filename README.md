@@ -12,6 +12,9 @@ npm run dev
 
 `npm run build` type-checks and builds into `dist/`.
 
+`npm install` also enables the git hook in `.githooks/`, which stops a commit that carries
+files `.gitignore` should cover.
+
 ## Structure
 
 - `src/styles/tokens.css`: colours, type, radii and spacing from the design

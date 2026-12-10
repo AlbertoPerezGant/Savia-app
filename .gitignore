@@ -1,4 +1,56 @@
-node_modules
-dist
-*.local
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+dist-ssr/
+dev-dist/
+.vite/
 *.tsbuildinfo
+
+# Tests and reports (Vitest, Playwright, Lighthouse)
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+.lighthouseci/
+
+# Environment and secrets: only the examples are committed
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+.sentryclirc
+
+# Supabase CLI local state
+supabase/.branches/
+supabase/.temp/
+
+# Real family data for local testing (ticket photos, exports): never in git
+/private/
+
+# Personal Claude Code files (shared settings go in .claude/settings.json)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Logs
+*.log
+logs/
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.sw?
+
+# Operating systems
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Scratch files
+*.tmp
+tmp/

@@ -1,0 +1,44 @@
+#!/bin/sh
+# Blocks commits that carry files the repository should not hold, and lists
+# untracked files that .gitignore does not cover so they get reviewed.
+# Enabled by `npm install` (the prepare script sets core.hooksPath).
+set -eu
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$staged" ] && exit 0
+fail=0
+
+# 1. Staged files that .gitignore already excludes (force-added, or tracked
+#    before the rule existed).
+ignored=$(printf '%s\n' "$staged" | git check-ignore --no-index --stdin || true)
+if [ -n "$ignored" ]; then
+  echo "✗ Estos archivos están en .gitignore y no deben subirse:"
+  printf '%s\n' "$ignored" | sed 's/^/    /'
+  echo "  Sácalos del commit con: git rm --cached <archivo>"
+  fail=1
+fi
+
+# 2. Files that never belong in the repo, in case .gitignore misses them.
+never='(^|/)node_modules/|^(dist|dev-dist|coverage|playwright-report|test-results|blob-report)/|(^|/)\.env($|\.)|\.local$|\.tsbuildinfo$|\.log$|\.pem$|(^|/)\.DS_Store$|(^|/)Thumbs\.db$|(^|/)\.claude/settings\.local\.json$|(^|/)CLAUDE\.local\.md$|^supabase/\.(branches|temp)/|^private/'
+missing=$(printf '%s\n' "$staged" | grep -E "$never" | grep -vE '(^|/)\.env\.example$' | grep -vxF -e "$ignored" || true)
+if [ -n "$missing" ]; then
+  echo "✗ Estos archivos no deben estar en el repositorio y .gitignore no los cubre:"
+  printf '%s\n' "$missing" | sed 's/^/    /'
+  echo "  Añade su patrón a .gitignore y sácalos con: git rm --cached <archivo>"
+  fail=1
+fi
+
+# 3. Untracked files outside .gitignore: a reminder, not a block.
+untracked=$(git ls-files --others --exclude-standard)
+if [ -n "$untracked" ]; then
+  count=$(printf '%s\n' "$untracked" | wc -l | tr -d ' ')
+  echo "! $count archivo(s) sin seguimiento que .gitignore no cubre. ¿Deberían ignorarse?"
+  printf '%s\n' "$untracked" | head -n 15 | sed 's/^/    /'
+  if [ "$count" -gt 15 ]; then echo "    …"; fi
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo "Commit cancelado."
+  exit 1
+fi
+exit 0
