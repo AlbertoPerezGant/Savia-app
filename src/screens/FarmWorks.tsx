@@ -8,7 +8,7 @@ import { useQuery } from '../data/useQuery';
 import { workTypeLabel } from '../domain/labels';
 import type { WorkType } from '../domain/types';
 import { scopeInFarm } from '../domain/works';
-import { formatDate, formatMoney } from '../lib/format';
+import { formatDate, formatDetails, formatMoney } from '../lib/format';
 import { withAll } from '../lib/options';
 
 const filters = withAll(
@@ -45,15 +45,19 @@ export function FarmWorks() {
               </span>
             </div>
             <div className="muted">
-              {scopeInFarm([farm], w.scope)} · {formatMoney(w.costCents)}
+              {formatDetails([scopeInFarm([farm], w.scope), formatMoney(w.costCents), w.notes])}
             </div>
           </Card>
         ))}
-        {visible.length === 0 && <p className="muted">No hay labores de este tipo.</p>}
-        <p className="muted">Datos de ejemplo</p>
+        {visible.length === 0 && (
+          <p className="muted">
+            {works.length === 0 ? 'Todavía no hay labores en esta finca.' : 'No hay labores de este tipo.'}
+          </p>
+        )}
+        {visible.some((w) => w.sample) && <p className="muted">Datos de ejemplo</p>}
       </div>
       <div className="footer-actions">
-        <ButtonLink to="/campana/labor">Registrar labor en {farm.name}</ButtonLink>
+        <ButtonLink to={`/campana/labor?finca=${farm.id}`}>Registrar labor en {farm.name}</ButtonLink>
       </div>
     </>
   );

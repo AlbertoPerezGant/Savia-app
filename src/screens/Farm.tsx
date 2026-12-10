@@ -1,4 +1,5 @@
-import { Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { ButtonLink } from '../components/Button';
 import { Card } from '../components/Card';
 import { NavRow } from '../components/NavRow';
 import { PageTitle } from '../components/PageTitle';
@@ -18,7 +19,15 @@ export function Farm() {
 
   return (
     <>
-      <PageTitle back={{ to: '/fincas', label: 'Mis fincas' }} title={`Finca ${farm.name}`} />
+      <PageTitle
+        back={{ to: '/fincas', label: 'Mis fincas' }}
+        title={`Finca ${farm.name}`}
+        aside={
+          <Link to={`${base}/editar`} className="text-link page-title__action">
+            Editar
+          </Link>
+        }
+      />
       <Card className="stat-group" style={{ margin: '8px 20px 0' }}>
         <Stat value={formatArea(farmAreaM2(farm))} label="Superficie" />
         <Stat value={farm.parcels.length} label="Parcelas" />
@@ -28,18 +37,24 @@ export function Farm() {
       <h2 className="section-title">Parcelas</h2>
       <div className="stack stack--tight stack--flush-top">
         {farm.parcels.map((p) => (
-          <Card key={p.id} compact>
-            <div className="strong">{p.name}</div>
-            <div className="muted">
-              {formatDetails([
-                formatArea(p.areaM2),
-                formatCount(p.treeCount, 'olivo', 'olivos'),
-                p.variety,
-                p.irrigation && irrigationLabel[p.irrigation],
-              ])}
-            </div>
-          </Card>
+          <Link key={p.id} to={`${base}/parcelas/${p.id}`} className="parcel-link">
+            <Card compact>
+              <div className="strong">{p.name}</div>
+              <div className="muted">
+                {formatDetails([
+                  formatArea(p.areaM2),
+                  formatCount(p.treeCount, 'olivo', 'olivos'),
+                  p.variety,
+                  p.irrigation && irrigationLabel[p.irrigation],
+                ])}
+              </div>
+            </Card>
+          </Link>
         ))}
+        {farm.parcels.length === 0 && <p className="muted">Todavía no hay parcelas en esta finca.</p>}
+        <ButtonLink to={`${base}/parcelas/nueva`} variant="dashed">
+          Añadir parcela
+        </ButtonLink>
       </div>
 
       <h2 className="section-title" style={{ paddingTop: 6 }}>

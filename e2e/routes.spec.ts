@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 // Sample data ids (src/data/sample.ts).
 const elCollado = '81f47867-36c2-4805-a90c-f9f04ed57be4';
 const tree12 = 'db4f1f4f-dd9b-40a9-a2de-cbd4c40a2344';
+const parcelaNorte = 'af15e72f-6542-4ae2-b883-688361f9db00';
 
 const routes: [path: string, heading: string][] = [
   ['/', 'Savia'],
@@ -12,6 +13,10 @@ const routes: [path: string, heading: string][] = [
   [`/fincas/${elCollado}/olivos`, 'Olivos'],
   [`/fincas/${elCollado}/olivos/${tree12}`, 'Olivo nº 12'],
   [`/fincas/${elCollado}/labores`, 'Labores'],
+  ['/fincas/nueva', 'Nueva finca'],
+  [`/fincas/${elCollado}/editar`, 'Editar finca'],
+  [`/fincas/${elCollado}/parcelas/nueva`, 'Nueva parcela'],
+  [`/fincas/${elCollado}/parcelas/${parcelaNorte}`, 'Editar parcela'],
   ['/campana', 'Campaña'],
   ['/campana/labor', 'Nueva labor'],
   ['/campana/dictar', 'Dictar labor'],

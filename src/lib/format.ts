@@ -84,3 +84,9 @@ export const formatCampaignName = (startYear: number) => `Campaña ${formatCampa
 
 /** Joins the parts that are set with « · »: formatDetails(['4,2 ha', undefined, 'Picual']) → "4,2 ha · Picual". */
 export const formatDetails = (parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' · ');
+
+/** Up to `decimals` decimals, without trailing zeros, for editing: 4.2 → "4,2"; 10 → "10". */
+export function formatDecimal(value: number, decimals: number): string {
+  const text = formatNumber(value, decimals);
+  return text.includes(',') ? text.replace(/,?0+$/, '') : text;
+}

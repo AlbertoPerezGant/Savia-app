@@ -3,7 +3,7 @@ import { NavRow } from '../components/NavRow';
 import { PageTitle } from '../components/PageTitle';
 import { useQuery } from '../data/useQuery';
 import { scopeLabel } from '../domain/works';
-import { formatCampaignName, formatDate } from '../lib/format';
+import { formatCampaignName, formatDate, formatDetails } from '../lib/format';
 
 export function Campaign() {
   const data = useQuery(async (r) => {
@@ -30,7 +30,9 @@ export function Campaign() {
         <NavRow to="/campana/insumos" title="Insumos" subtitle="Stock y alertas" />
       </div>
 
-      <h2 className="section-title">Últimas labores · datos de ejemplo</h2>
+      <h2 className="section-title">
+        {formatDetails(['Últimas labores', recent.some((w) => w.sample) && 'datos de ejemplo'])}
+      </h2>
       <div className="stack stack--tight stack--flush-top">
         {recent.map((w) => (
           <Card key={w.id} compact>
@@ -41,6 +43,7 @@ export function Campaign() {
             <div className="muted">{scopeLabel(farms, w.scope)}</div>
           </Card>
         ))}
+        {recent.length === 0 && <p className="muted">Todavía no hay labores registradas.</p>}
       </div>
     </>
   );

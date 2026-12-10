@@ -138,6 +138,15 @@ button {
   color: var(--muted);
 }
 
+/* A text action beside the title, such as «Editar», with a full touch target. */
+.page-title__action {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+}
+
 .back-link {
   display: inline-block;
   padding: 8px 0;
@@ -453,9 +462,19 @@ button {
   font-weight: 500;
 }
 
+.input[aria-invalid='true'] {
+  border-color: var(--brown-600);
+}
+
+.field__error {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--brown-600);
+}
+
 .field-row {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 12px;
 }
 
@@ -682,6 +701,75 @@ button {
 
 .toolbar + .map {
   margin-top: 10px;
+}
+
+.form-error {
+  margin: 0 var(--gutter) 12px;
+}
+
+/* ───────── Photos and files ───────── */
+
+.photo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* A thumbnail is also its own remove button. */
+.photo-list__item {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--map-land);
+  cursor: pointer;
+}
+
+.photo-list__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-list__remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* A file input inside a label that looks like a button: the label shows the focus. */
+.file-button {
+  cursor: pointer;
+}
+
+.file-button:has(input:focus-visible) {
+  outline: 3px solid var(--amber-500);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.parcel-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
 }
 
 /* Drops the top padding of a block that follows another one closely. */

@@ -45,6 +45,12 @@ export function MyFarms() {
             height={64}
           />
         ))}
+        {farms.length === 0 && <p className="muted">Todavía no hay fincas. Empieza por añadir la primera.</p>}
+      </div>
+      <div className="footer-actions">
+        <ButtonLink to="/fincas/nueva" variant="outline">
+          Añadir finca
+        </ButtonLink>
       </div>
     </>
   );

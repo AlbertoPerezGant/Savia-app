@@ -6,10 +6,12 @@ import { DictateWork } from './screens/DictateWork';
 import { Documents } from './screens/Documents';
 import { FamilyShare } from './screens/FamilyShare';
 import { Farm } from './screens/Farm';
+import { FarmForm } from './screens/FarmForm';
 import { FarmWorks } from './screens/FarmWorks';
 import { Login } from './screens/Login';
 import { MapLayers } from './screens/MapLayers';
 import { MyFarms } from './screens/MyFarms';
+import { ParcelForm } from './screens/ParcelForm';
 import { Profitability } from './screens/Profitability';
 import { RegisterWork } from './screens/RegisterWork';
 import { ScaleTicket } from './screens/ScaleTicket';
@@ -26,7 +28,11 @@ export function App() {
       <Route element={<AppLayout />}>
         {/* Mapa */}
         <Route path="fincas" element={<MyFarms />} />
+        <Route path="fincas/nueva" element={<FarmForm />} />
         <Route path="fincas/:farmId" element={<Farm />} />
+        <Route path="fincas/:farmId/editar" element={<FarmForm />} />
+        <Route path="fincas/:farmId/parcelas/nueva" element={<ParcelForm />} />
+        <Route path="fincas/:farmId/parcelas/:parcelId" element={<ParcelForm />} />
         <Route path="fincas/:farmId/mapa" element={<MapLayers />} />
         <Route path="fincas/:farmId/olivos" element={<Trees />} />
         <Route path="fincas/:farmId/olivos/:treeId" element={<Tree />} />
