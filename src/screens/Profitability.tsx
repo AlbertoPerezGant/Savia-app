@@ -35,6 +35,7 @@ export function Profitability() {
         <p className="muted" style={{ padding: '2px 2px 0' }}>
           Ordenadas por margen por hectárea
         </p>
+        {rows.length === 0 && <p className="muted note">Todavía no hay cosecha registrada en esta campaña.</p>}
         {rows.map((p, i) => (
           <Card key={p.parcelId}>
             <div className="muted" style={{ marginBottom: 2 }}>

@@ -2,6 +2,7 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { PageTitle } from '../components/PageTitle';
 import { ProgressBar } from '../components/ProgressBar';
+import { currentHarvest } from '../data/queries';
 import { useQuery } from '../data/useQuery';
 import { campaignTotals } from '../domain/economics';
 import { splitByPercent } from '../domain/shares';
@@ -10,9 +11,8 @@ import { seriesColors } from '../lib/series';
 
 export function FamilyShare() {
   const data = useQuery(async (r) => {
-    const campaign = await r.campaigns.current();
-    const [harvest, shares] = await Promise.all([r.harvests.byCampaign(campaign.id), r.shares.byCampaign(campaign.id)]);
-    return { campaign, harvest, shares };
+    const { campaign, harvest } = await currentHarvest(r);
+    return { campaign, harvest, shares: await r.shares.byCampaign(campaign.id) };
   }, []);
   if (!data) return null;
   const { campaign, harvest, shares } = data;
