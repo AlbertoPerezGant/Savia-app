@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitectura de Savia</title>
+<meta name="claude:search" content="Página de arquitectura de una app móvil para gestionar fincas de olivar: diagrama de componentes de una PWA local-first que sincroniza con un backend, flujos sin conexión, cálculo del historial de cada olivo, modelo de datos, estructura del código, decisiones técnicas y calendario de versiones hasta la 1.0. Documento técnico con verdes de olivo y acentos ámbar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: a technical document for whoever builds Savia and the agents that help
+   IDEA a page of the olive grove's field notebook: the phone is one plot, the server another
+   PICTURE the 1.0 component diagram, with the amber sync path and a token travelling it
+   COLOUR Savia's own tokens: olive band, paper ground, amber only for sync and what is new
+   TYPE Fraunces 600 for titles, Inter for text (the app's own pair)
+   LAYOUT olive title band, diagram full width under it, one 1240px column; stack below 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf5,#11150d);--surface:light-dark(#ffffff,#192013);--ink:light-dark(#1f2a1c,#e6ebd9);--muted:light-dark(#5e6a57,#a7b19a);--line:light-dark(#cfc9b3,#38432e);--olive:light-dark(#4f6b2c,#a3bf6e);--deep:light-dark(#33491b,#c7dc9c);--soft:light-dark(#e3ead0,#243019);--zone:light-dark(#eef2e1,#161d10);--cloud:light-dark(#f4f1e7,#1c1a13);--amber:light-dark(#c8892b,#e3a94f);--amber-soft:light-dark(#f8ead0,#3a2c12);--brown:light-dark(#8a4b12,#e0a066);--band:light-dark(#4f6b2c,#22301a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);color:#fff;padding-bottom:clamp(24px,3vw,40px)}
+.brand{display:flex;align-items:center;gap:10px;font:600 22px/1 Fraunces,Georgia,serif}
+h1{font:600 clamp(34px,5vw,52px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:22px 0 14px;max-width:16ch;text-wrap:balance}
+.lead{font-size:18px;max-width:64ch;margin:0;color:#eef2e1}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 32px;margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.28)}
+.facts b{display:block;font:600 22px/1.2 Fraunces,Georgia,serif}
+.facts span{font-size:14px;color:#dfe7cc}
+.toc{background:var(--surface);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+.toc .wrap{display:flex;gap:2px;overflow-x:auto}
+.toc a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 10px;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none}
+.toc a:hover,.toc a:focus-visible{color:var(--deep)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+section.band{border-bottom:1px solid var(--line)}
+h2{font:600 clamp(26px,3vw,34px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.01em;margin:0 0 10px;max-width:30ch;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+.intro{color:var(--muted);max-width:70ch;margin:0 0 24px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.first{padding-top:28px}
+.dia{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px}
+.dia svg{display:block;width:100%;min-width:980px;height:auto}
+figure{margin:0}
+figcaption{color:var(--muted);font-size:15px;max-width:84ch;margin-top:12px}
+.hint{display:none;font-size:13px;color:var(--muted);margin:0 0 8px}
+.zp{fill:var(--zone);stroke:var(--line)}
+.zc{fill:var(--cloud);stroke:var(--line)}
+.b{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+.bi{fill:var(--soft)}
+.bh{fill:var(--amber-soft);stroke:var(--amber);stroke-width:1.6}
+.t{fill:var(--ink);font:600 14px Inter,sans-serif}
+.s,.al{fill:var(--muted);font:12px Inter,sans-serif}
+.zl{fill:var(--deep);font:700 14px Inter,sans-serif}
+.a{stroke:var(--muted);stroke-width:1.4;fill:none}
+.h{stroke:var(--amber);stroke-width:2.6;fill:none}
+.hl{fill:var(--brown);font:600 12px Inter,sans-serif}
+.mk{fill:var(--muted)}
+.mh{fill:var(--amber)}
+.tok{fill:var(--brown)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 16px}
+.node{border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:600;font-size:14px;background:var(--bg)}
+.node.new{border-color:var(--amber);background:var(--amber-soft)}
+.arr{color:var(--muted)}
+.panel ul{margin:0;padding-left:20px}
+.panel li{margin:5px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--soft);color:var(--deep)}
+.tag.amb{background:var(--amber-soft);color:var(--brown)}
+.flows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.flows .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{position:relative;padding:0 0 14px 26px}
+.steps li::before{content:"";position:absolute;left:4px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--olive)}
+.steps li::after{content:"";position:absolute;left:9px;top:20px;bottom:-5px;width:2px;background:var(--line)}
+.steps li:last-child{padding-bottom:0}
+.steps li:last-child::after{display:none}
+.steps li.hot::before{background:var(--amber)}
+.inh{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.levels{list-style:none;margin:0;padding:0}
+.lv{border-left:4px solid var(--olive);background:var(--surface);border-radius:0 14px 14px 0;padding:11px 16px;margin-bottom:10px}
+.lv b{display:block}
+.lv small{color:var(--muted);font-size:14px}
+.l2{margin-left:20px}
+.l3{margin-left:40px}
+.l4{margin-left:60px;border-left-color:var(--amber)}
+.ev{display:inline-block;margin:8px 6px 0 0;padding:4px 10px;border-radius:99px;background:var(--soft);font-size:14px}
+.ti{border-left:4px solid var(--olive);background:var(--bg);border-radius:0 10px 10px 0;padding:8px 12px;margin-top:8px}
+.ti .r{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.ti .r span:last-child{white-space:nowrap;color:var(--muted);font-weight:500}
+.ti small{color:var(--muted);font-size:14px}
+.k-treat{border-left-color:var(--amber)}
+.k-inc{border-left-color:var(--brown)}
+.formula{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--amber-soft);font-size:15px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--cloud)}
+td:first-child{font-weight:600}
+.nw{white-space:nowrap}
+.note{color:var(--muted);font-size:15px;margin:14px 0 0;max-width:80ch}
+.code{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+pre{margin:8px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+pre i{font-style:normal;color:var(--muted)}
+pre b{color:var(--brown)}
+.tl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.tl-in{min-width:760px}
+.tl-row{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;min-height:30px}
+.tl-row>span{font-size:14px;color:var(--muted);padding-right:10px}
+.tl-row.lane>span{color:var(--ink);font-weight:600;padding-top:8px}
+.track{position:relative;height:24px}
+.months .track{height:22px}
+.months b{position:absolute;top:0;padding-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
+.gl{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--line)}
+.now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--brown)}
+.bar{position:absolute;top:6px;height:12px;border-radius:6px;background:var(--olive)}
+.rel .track{height:36px}
+.seg{position:absolute;top:4px;height:28px;border-radius:8px;background:var(--soft);border:1px solid var(--olive);display:flex;align-items:center;justify-content:center;font:600 12px Inter,sans-serif;color:var(--deep);overflow:hidden}
+.seg.v1{background:var(--amber);border-color:var(--amber);color:#2a1a04;padding:0 8px}
+footer.band{color:var(--muted);font-size:15px}
+@media(max-width:960px){.flows{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.code,.inh{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cmp{grid-template-columns:minmax(0,1fr)}.hint{display:block}.l2{margin-left:12px}.l3{margin-left:24px}.l4{margin-left:36px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:block;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7.5em;font-size:14px}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--muted);font-weight:500}.stack td:empty{display:none}.stack td:first-child{font-size:15px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8C60 8 100 50 100 76A40 40 0 0 1 20 76C20 50 60 8 60 8Z" fill="#fff"/><path d="M60 102C46 90 44 66 60 46C76 66 74 90 60 102Z" fill="var(--band)"/><path d="M60 98L60 60" stroke="#c8892b" stroke-width="3" stroke-linecap="round"/></svg>
+      Savia
+    </div>
+    <h1>Arquitectura hacia la 1.0</h1>
+    <p class="lead">Savia pasa de un prototipo con datos de ejemplo a una PWA local-first: cada cambio se guarda primero en el móvil, también sin cobertura, y un sincronizador lo comparte con el resto de la familia a través de Supabase.</p>
+    <div class="facts">
+      <div><b>18 pantallas</b><span>hoy: prototipo navegable con datos de ejemplo</span></div>
+      <div><b>Local-first</b><span>IndexedDB en el móvil y una cola de cambios</span></div>
+      <div><b>Supabase en la UE</b><span>Auth, Postgres + PostGIS, Storage y Edge Functions</span></div>
+      <div><b>1 oct 2027</b><span>1.0 para el primer día de la campaña 2027/28</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Secciones">
+  <div class="wrap">
+    <a href="#componentes">Componentes</a><a href="#cambios">Qué cambia</a><a href="#flujos">Flujos</a><a href="#historial">Historial del olivo</a><a href="#datos">Datos</a><a href="#codigo">Código</a><a href="#decisiones">Decisiones</a><a href="#roadmap">Roadmap</a>
+  </div>
+</nav>
+
+<section class="band first" id="componentes">
+  <div class="wrap">
+    <h2>El móvil guarda primero; solo el sincronizador habla con el servidor</h2>
+    <p class="hint">Desliza el diagrama hacia los lados para verlo entero.</p>
+    <figure>
+      <div class="dia">
+        <svg viewBox="0 0 1120 540" role="img" aria-label="Componentes de Savia 1.0. En el móvil, las pantallas usan repositorios que escriben en IndexedDB y en una outbox en la misma transacción. Un sincronizador envía la outbox a Postgres en Supabase y aplica los cambios recibidos. Las fotos suben a Storage y una Edge Function pide a Claude los datos del vale. El mapa pide teselas a los servicios públicos a través del service worker.">
+          <defs>
+            <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mk" d="M0 0L10 5L0 10z"/></marker>
+            <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="mh" d="M0 0L10 5L0 10z"/></marker>
+          </defs>
+          <rect class="zp" x="12" y="12" width="656" height="512" rx="26"/>
+          <text class="zl" x="36" y="48">Móvil · PWA instalada</text>
+          <text class="s" x="644" y="48" text-anchor="end">funciona sin cobertura</text>
+          <rect class="zc" x="760" y="12" width="344" height="272" rx="26"/>
+          <text class="zl" x="784" y="48">Supabase · región UE</text>
+          <rect class="zc" x="760" y="304" width="344" height="220" rx="26"/>
+          <text class="zl" x="784" y="340">Servicios externos</text>
+
+          <rect class="b" x="36" y="72" width="164" height="60" rx="12"/><text class="t" x="50" y="98">Pantallas</text><text class="s" x="50" y="118">React 19 · Router</text>
+          <rect class="b" x="280" y="72" width="172" height="60" rx="12"/><text class="t" x="294" y="98">Repositorios</text><text class="s" x="294" y="118">acceso a datos</text>
+          <rect class="b" x="36" y="196" width="164" height="60" rx="12"/><text class="t" x="50" y="222">Dominio</text><text class="s" x="50" y="242">cálculos puros</text>
+          <rect class="b" x="280" y="196" width="172" height="184" rx="14"/><text class="t" x="294" y="220">IndexedDB · Dexie</text>
+          <rect class="bi" x="292" y="232" width="148" height="56" rx="10"/><text class="t" x="306" y="256">Tablas</text><text class="s" x="306" y="274">fincas, labores…</text>
+          <rect class="bh" x="292" y="304" width="148" height="56" rx="10"/><text class="t" x="306" y="328">Outbox</text><text class="s" x="306" y="346">cambios en cola</text>
+          <rect class="b" x="36" y="316" width="164" height="60" rx="12"/><text class="t" x="50" y="342">Captura</text><text class="s" x="50" y="362">cámara · voz</text>
+          <rect class="bh" x="506" y="196" width="140" height="60" rx="12"/><text class="t" x="520" y="222">Sincronizador</text><text class="s" x="520" y="242">cuando hay red</text>
+          <rect class="b" x="36" y="432" width="164" height="60" rx="12"/><text class="t" x="50" y="458">Mapa</text><text class="s" x="50" y="478">MapLibre GL</text>
+          <rect class="b" x="280" y="432" width="172" height="60" rx="12"/><text class="t" x="294" y="458">Service worker</text><text class="s" x="294" y="478">app y teselas</text>
+
+          <rect class="b" x="780" y="72" width="146" height="60" rx="12"/><text class="t" x="794" y="98">Auth</text><text class="s" x="794" y="118">invitaciones</text>
+          <rect class="b" x="940" y="72" width="146" height="60" rx="12"/><text class="t" x="954" y="98">Storage</text><text class="s" x="954" y="118">fotos y PDF</text>
+          <rect class="b" x="780" y="196" width="146" height="60" rx="12"/><text class="t" x="794" y="222">Postgres</text><text class="s" x="794" y="242">PostGIS · RLS</text>
+          <rect class="b" x="940" y="196" width="146" height="60" rx="12"/><text class="t" x="954" y="222">Edge Functions</text><text class="s" x="954" y="242">vale · avisos</text>
+          <rect class="b" x="780" y="432" width="146" height="60" rx="12"/><text class="t" x="794" y="458">Mapas públicos</text><text class="s" x="794" y="478">IGN · SIGPAC</text>
+          <rect class="b" x="940" y="432" width="146" height="60" rx="12"/><text class="t" x="954" y="458">Claude API</text><text class="s" x="954" y="478">visión → JSON</text>
+
+          <path class="a" d="M200 102H279" marker-end="url(#m)"/><text class="al" x="240" y="94" text-anchor="middle">lee/escribe</text>
+          <path class="a" d="M118 132V195" marker-end="url(#m)"/><text class="al" x="128" y="168">calcula</text>
+          <path class="a" d="M366 132V195" marker-end="url(#m)"/><text class="al" x="376" y="168">una transacción</text>
+          <path class="a" d="M200 346H279" marker-end="url(#m)"/><text class="al" x="240" y="338" text-anchor="middle">fotos</text>
+          <path class="a" d="M600 196V160H990V133" marker-end="url(#m)"/><text class="al" x="713" y="152" text-anchor="middle">sube fotos</text>
+          <path class="a" d="M1050 132V195" marker-end="url(#m)"/><text class="al" x="1058" y="168">lee</text>
+          <path class="a" d="M1013 256V431" marker-end="url(#m)"/><text class="al" x="1003" y="392" text-anchor="end">foto → datos</text>
+          <path class="a" d="M200 462H279" marker-end="url(#m)"/><text class="al" x="240" y="454" text-anchor="middle">pide</text>
+          <path class="a" d="M452 462H779" marker-end="url(#m)"/><text class="al" x="560" y="454" text-anchor="middle">teselas en caché</text>
+
+          <path class="h" d="M440 332H576V257" marker-end="url(#mh)"/><text class="hl" x="586" y="300">drena</text>
+          <path class="h" d="M506 244H441" marker-end="url(#mh)"/><text class="hl" x="479" y="236" text-anchor="middle">aplica</text>
+          <path class="h" d="M646 216H779" marker-end="url(#mh)"/><text class="hl" x="713" y="208" text-anchor="middle">push</text>
+          <path class="h" d="M780 238H647" marker-end="url(#mh)"/><text class="hl" x="713" y="256" text-anchor="middle">pull</text>
+          <circle class="tok" r="5"><animateMotion dur="3.4s" repeatCount="indefinite" path="M440 332H576V216H780"/></circle>
+        </svg>
+      </div>
+      <figcaption>En ámbar, el único camino hacia el servidor: cada cambio entra en la outbox en la misma transacción que el dato; el sincronizador la envía en orden a Postgres y aplica lo que llega de otros móviles. Las pantallas nunca esperan a la red. La foto de un vale llega a Claude a través de Storage y una Edge Function, así que la clave de la API nunca está en el móvil. Auth emite la sesión con la que Postgres aplica la RLS por explotación.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="cambios">
+  <div class="wrap">
+    <h2>Lo nuevo es la frontera de los repositorios</h2>
+    <p class="intro">Desde la v0.2 las pantallas ya piden sus datos a repositorios, que hoy sirven los datos de ejemplo desde memoria. En la 1.0 esos mismos repositorios leerán de IndexedDB y sincronizarán con Supabase, sin que las pantallas cambien.</p>
+    <div class="cmp">
+      <div class="panel">
+        <span class="tag">Hoy · v0.2</span>
+        <div class="chain"><span class="node">18 pantallas</span><span class="arr" aria-hidden="true">→</span><span class="node new">Repositorios</span><span class="arr" aria-hidden="true">→</span><span class="node">memoria (sample.ts)</span></div>
+        <ul>
+          <li>Datos como enteros (céntimos, kg, m²) y fechas ISO; <code>src/lib/format.ts</code> los pinta en español.</li>
+          <li>Los formularios no guardan nada y el login no comprueba la contraseña.</li>
+          <li>Los mapas son dibujos SVG sin coordenadas.</li>
+          <li>Typecheck, ESLint, Prettier, Vitest, Playwright y CI en GitHub Actions.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <span class="tag amb">1.0</span>
+        <div class="chain"><span class="node">Pantallas</span><span class="arr" aria-hidden="true">→</span><span class="node new">Repositorios</span><span class="arr" aria-hidden="true">→</span><span class="node">Dexie + outbox</span><span class="arr" aria-hidden="true">⇄</span><span class="node">Supabase</span></div>
+        <ul>
+          <li>Enteros (céntimos, kg, m²); el formato español solo al pintar.</li>
+          <li>Todo se guarda, con o sin red, y se comparte entre móviles.</li>
+          <li>MapLibre con ortofoto, SIGPAC, Catastro y las geometrías reales de las parcelas.</li>
+          <li>Repositorios sobre Dexie, con tests de sincronización.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="flujos">
+  <div class="wrap">
+    <h2>Tres flujos que tienen que funcionar en mitad del olivar</h2>
+    <p class="intro">Los puntos ámbar son los únicos pasos que necesitan red. Todo lo demás ocurre en el móvil.</p>
+    <div class="flows">
+      <div class="panel">
+        <h3>Registrar una labor sin cobertura</h3>
+        <p class="sub">Pantalla «Nueva labor»</p>
+        <ol class="steps">
+          <li>El formulario valida con zod y llama a <code>works.create()</code>.</li>
+          <li>Una transacción de Dexie escribe la labor y su entrada en la outbox, con un id UUID creado en el móvil.</li>
+          <li>La lista se actualiza al momento (<code>useLiveQuery</code>) y la cabecera muestra «1 cambio pendiente».</li>
+          <li class="hot">Vuelve la red: el sincronizador envía la outbox en orden, con upsert idempotente por id.</li>
+          <li class="hot">Postgres aplica la RLS y sella <code>updated_at</code>; los demás móviles lo reciben en su siguiente pull.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>Leer un vale de báscula</h3>
+        <p class="sub">Pantalla «Vale de báscula»</p>
+        <ol class="steps">
+          <li>Foto con la cámara; se guarda como Blob en Dexie y el vale queda «pendiente de leer».</li>
+          <li class="hot">Con red, la foto sube a Storage y se llama a la Edge Function <code>read-scale-ticket</code>.</li>
+          <li class="hot">La función pide a Claude fecha, kg netos y almacén o almazara con un esquema JSON.</li>
+          <li>El formulario se rellena con «Revisa antes de guardar»: nada se guarda sin confirmar.</li>
+          <li>Sin red se puede rellenar a mano; la foto se conserva igualmente.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>Dictar una labor</h3>
+        <p class="sub">Pantalla «Dictar labor»</p>
+        <ol class="steps">
+          <li>La Web Speech API del navegador transcribe en español (es-ES).</li>
+          <li>Un intérprete local busca en el catálogo: tipo de labor, finca, parcela, filas y fechas como «ayer».</li>
+          <li>Muestra «Interpretado como»; lo que no entiende queda vacío y resaltado.</li>
+          <li>«Confirmar y guardar» sigue el primer flujo.</li>
+          <li>Si el navegador no reconoce la voz, el formulario normal sigue ahí.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="historial">
+  <div class="wrap">
+    <h2>El historial de un olivo se calcula, no se copia</h2>
+    <p class="intro">Cada labor guarda su alcance: finca, parcela, filas u olivos concretos. El historial de un olivo une sus eventos propios con las labores cuyo alcance lo contiene. Si se corrige el tratamiento de la Parcela Norte, sus 310 olivos lo ven sin migrar nada.</p>
+    <div class="inh">
+      <ol class="levels" aria-label="Dónde se registró cada evento">
+        <li class="lv"><b>Finca El Collado</b><small>4,2 ha · ningún evento a este nivel</small></li>
+        <li class="lv l2"><b>Parcela Norte</b><small>Picual · secano · 310 olivos</small><br><span class="ev">Tratamiento cobre · 20/09/2026</span></li>
+        <li class="lv l3"><b>Fila 3</b><small>una de las filas de la parcela</small><br><span class="ev">Poda de mantenimiento · 15/02/2026</span></li>
+        <li class="lv l4"><b>Olivo nº 12</b><small>PN-F3-12 · plantado en 1998</small><br><span class="ev">Recolección · 22 kg · 12/11/2026</span><span class="ev">Incidencia: repilo leve · 03/03/2025</span></li>
+      </ol>
+      <div class="panel">
+        <h3>Historial del olivo nº 12</h3>
+        <div class="ti"><div class="r"><span>Recolección</span><span>12/11/2026</span></div><small>22 kg · árbol testigo · propio</small></div>
+        <div class="ti k-treat"><div class="r"><span>Tratamiento cobre</span><span>20/09/2026</span></div><small>Heredado de la parcela</small></div>
+        <div class="ti"><div class="r"><span>Poda de mantenimiento</span><span>15/02/2026</span></div><small>Heredado de la fila 3</small></div>
+        <div class="ti k-inc"><div class="r"><span>Incidencia: repilo leve</span><span>03/03/2025</span></div><small>Propio · con 2 fotos</small></div>
+        <p class="formula"><code>historial(olivo)</code> = eventos del olivo ∪ labores cuyo alcance contiene su finca, parcela, fila u olivo; ordenado por fecha.</p>
+      </div>
+    </div>
+    <p class="note">Datos de ejemplo del prototipo. La función vive en <code>src/domain</code> y se prueba con Vitest.</p>
+  </div>
+</section>
+
+<section class="band" id="datos">
+  <div class="wrap">
+    <h2>Todo cuelga de la explotación y comparte las columnas de sincronización</h2>
+    <p class="intro">Cada tabla lleva <code>id</code> (UUID creado en el móvil), <code>household_id</code>, <code>created_at</code>, <code>updated_at</code> (lo sella el servidor) y <code>deleted_at</code> (borrado lógico). Dinero en céntimos, pesos en kg y superficies en m², siempre enteros.</p>
+    <div class="tw">
+      <table class="stack">
+        <thead><tr><th>Entidad</th><th>Campos clave</th><th>Notas</th></tr></thead>
+        <tbody>
+          <tr><td>Explotación</td><td>nombre</td><td>La familia. La RLS filtra todo por ella.</td></tr>
+          <tr><td>Miembro</td><td>usuario, rol</td><td>Administrador o miembro; entra con código de invitación.</td></tr>
+          <tr><td>Finca</td><td>nombre, municipio</td><td></td></tr>
+          <tr><td>Parcela</td><td>geometría, ref. SIGPAC y catastral, variedad, riego</td><td>PostGIS; la superficie sale de la geometría.</td></tr>
+          <tr><td>Olivo</td><td>fila, número, estado, plantación, foto</td><td>Alta masiva por filas.</td></tr>
+          <tr><td>Campaña</td><td>1 oct → 30 sep</td><td>Agrupa producción, gastos e ingresos.</td></tr>
+          <tr><td>Labor</td><td>tipo, fecha, alcance, coste, notas, fotos</td><td>Tratamientos: producto, nº de registro, dosis, aplicador.</td></tr>
+          <tr><td>Jornal</td><td>trabajador, horas, importe, labor</td><td>Forma los partes de trabajo.</td></tr>
+          <tr><td>Insumo</td><td>nombre, unidad, mínimo, caducidad</td><td>El stock es la suma de sus movimientos.</td></tr>
+          <tr><td>Movimiento de stock</td><td>insumo, cantidad, labor</td><td>Entradas a mano; consumos al registrar la labor.</td></tr>
+          <tr><td>Entrega</td><td>fecha, kg netos, almazara, rendimiento, parcela, foto</td><td>Nace del vale de báscula.</td></tr>
+          <tr><td>Ingreso</td><td>importe, concepto, campaña</td><td>Liquidaciones de la almazara y otros cobros.</td></tr>
+          <tr><td>Reparto</td><td>miembro, finca, campaña, porcentaje</td><td>Genera la liquidación familiar.</td></tr>
+          <tr><td>Documento</td><td>tipo, ámbito, vencimiento, archivo</td><td>Aviso 60 días antes de vencer.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="codigo">
+  <div class="wrap">
+    <h2>De carpetas por tipo de archivo a carpetas por función</h2>
+    <p class="intro">El cambio se hace por partes: <code>src/domain</code> y los repositorios llegan en v0.2, Dexie y la sincronización en v0.3 y v0.4, y cada pantalla se mueve a su carpeta en <code>features/</code> cuando se toca.</p>
+    <div class="code">
+      <div>
+        <h3>Hoy · v0.1</h3>
+<pre>src/
+├─ App.tsx            <i>rutas</i>
+├─ main.tsx
+├─ components/        <i>15 piezas de UI compartida</i>
+├─ screens/           <i>18 pantallas, una por archivo</i>
+├─ data/sample.ts     <i>datos de ejemplo formateados</i>
+└─ styles/            <i>tokens.css · app.css</i></pre>
+      </div>
+      <div>
+        <h3>1.0</h3>
+<pre>src/
+├─ app/               <i>rutas, AppLayout, providers</i>
+├─ components/        <i>UI compartida, sin datos</i>
+├─ features/
+│  ├─ auth/  farms/  trees/
+│  ├─ campaign/       <i>labores, voz, vales, partes, insumos</i>
+│  ├─ dashboards/     <i>producción, rentabilidad, reparto</i>
+│  └─ documents/
+├─ <b>domain/</b>            <i>tipos y cálculos puros + tests</i>
+├─ <b>data/</b>
+│  ├─ db.ts           <i>esquema Dexie</i>
+│  ├─ repositories/   <i>la única puerta a los datos</i>
+│  └─ sync/           <i>outbox, push, pull</i>
+├─ lib/               <i>formato es-ES, fechas, cliente Supabase</i>
+└─ styles/
+supabase/
+├─ migrations/        <i>SQL, RLS, PostGIS</i>
+├─ functions/         <i>read-scale-ticket, notify</i>
+└─ seed.sql
+e2e/                  <i>Playwright, viewport de móvil</i></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="decisiones">
+  <div class="wrap">
+    <h2>Ocho decisiones y cuándo revisarlas</h2>
+    <p class="intro">Cada una se puede deshacer; la columna de la derecha dice qué señal lo justificaría.</p>
+    <div class="tw">
+      <table class="stack">
+        <thead><tr><th>Tema</th><th>Elegido</th><th>Por qué</th><th>Revisar si</th></tr></thead>
+        <tbody>
+          <tr><td>Plataforma</td><td>PWA instalable, sin tiendas</td><td>Ya es web; un solo código; se instala desde el navegador.</td><td>iOS borra datos o fallan voz o avisos: envolver con Capacitor.</td></tr>
+          <tr><td>Backend</td><td>Supabase en región UE</td><td>Postgres + PostGIS, Auth, Storage, RLS y funciones en un servicio gestionado.</td><td>El coste o los límites del plan no encajan.</td></tr>
+          <tr><td>Sin conexión</td><td>Dexie + outbox propia; gana la última escritura por fila</td><td>No hay cobertura en el campo; casi todo es de solo alta (labores, vales, jornales).</td><td>Aparecen conflictos reales en la beta: PowerSync.</td></tr>
+          <tr><td>Mapas</td><td>MapLibre GL + WMS/WMTS públicos (PNOA, SIGPAC, Catastro)</td><td>Capas oficiales y sin licencias de pago.</td><td>Los WMS son lentos: teselas propias pregeneradas.</td></tr>
+          <tr><td>Números</td><td>Enteros: céntimos, kg, m²</td><td>Sumas exactas en rentabilidad y reparto.</td><td>—</td></tr>
+          <tr><td>Cálculos</td><td>Funciones puras en <code>src/domain</code>, en el móvil</td><td>Funcionan sin red y se prueban con Vitest.</td><td>El volumen crece mucho: vistas SQL.</td></tr>
+          <tr><td>Vales</td><td>Claude (<code>claude-opus-5-5</code>) con visión y salida estructurada, desde una Edge Function</td><td>Lee vales arrugados o manuscritos; la clave no sale del servidor; siempre con revisión.</td><td>El coste por vale; el modelo es una variable de entorno.</td></tr>
+          <tr><td>Voz</td><td>Web Speech API + intérprete local determinista</td><td>Vocabulario pequeño (5 labores, 3 parcelas, filas), sin coste y testeable.</td><td>Acierta menos de 24 de 30 frases: interpretar con Claude.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">En algunos navegadores el reconocimiento de voz usa un servicio del fabricante y necesita red; por eso el formulario manual siempre está disponible.</p>
+  </div>
+</section>
+
+<section class="band" id="roadmap">
+  <div class="wrap">
+    <h2>Nueve pasos hasta la campaña 2027/28</h2>
+    <p class="intro">Cada versión llega antes de la temporada en que se usa: la poda se registra en febrero, la familia sincroniza en primavera y las cuentas se cierran en verano. El detalle, con casillas, está en <code>ROADMAP.md</code>.</p>
+    <p class="hint">Desliza el calendario hacia los lados para ver hasta octubre.</p>
+    <div class="tl"><div class="tl-in" id="tl"></div></div>
+    <p class="note">La línea marrón es hoy, 10 dic 2026. El calendario del olivar es orientativo y cambia con la comarca y el año.</p>
+    <div class="tw" style="margin-top:20px">
+      <table class="stack">
+        <thead><tr><th>Versión</th><th>Fecha</th><th>Qué añade a la arquitectura</th><th>Sale cuando</th></tr></thead>
+        <tbody>
+          <tr><td>0.2 Cimientos</td><td class="nw">8 ene</td><td>ESLint, Vitest, Playwright y CI; <code>src/domain</code> y repositorios en memoria</td><td>CI en verde y ninguna pantalla importa <code>sample.ts</code></td></tr>
+          <tr><td>0.3 Sin conexión</td><td class="nw">5 feb</td><td>PWA, Dexie, outbox; fincas y labores reales</td><td>Una labor guardada en modo avión sobrevive al cierre</td></tr>
+          <tr><td>0.4 Familia</td><td class="nw">19 mar</td><td>Supabase (Auth, Postgres, RLS, Storage) y sincronizador</td><td>Dos móviles sin red convergen sin pérdidas</td></tr>
+          <tr><td>0.5 Mapa</td><td class="nw">30 abr</td><td>MapLibre, PostGIS, capas públicas, olivos e historial heredado</td><td>Las parcelas tienen su forma real, también sin red</td></tr>
+          <tr><td>0.6 Campaña</td><td class="nw">25 jun</td><td>Alcance de labores, insumos, partes, intérprete de voz</td><td>24 de 30 frases bien interpretadas</td></tr>
+          <tr><td>0.7 Economía</td><td class="nw">20 ago</td><td>Edge Function y Claude, entregas, ingresos, cálculos, PDF</td><td>La campaña 2026/27 cuadra al euro</td></tr>
+          <tr><td>0.8 Avisos</td><td class="nw">10 sep</td><td>Documentos, avisos y Web Push</td><td>Los avisos llegan a Android y a iPhone</td></tr>
+          <tr><td>0.9 Beta</td><td class="nw">24 sep</td><td>Registro de errores, copias de seguridad, RGPD</td><td>Dos semanas de uso sin pérdidas</td></tr>
+          <tr><td>1.0</td><td class="nw">1 oct</td><td>—</td><td>Toda la familia trabaja la campaña 2027/28 en Savia</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">Junto a esta página, en el repositorio: <code>ROADMAP.md</code> con el detalle de cada versión y <code>AGENTS.md</code> con la guía para Claude Code. Versión del 10 dic 2026.</div>
+</footer>
+
+<script>
+{
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const el of document.querySelectorAll('.tok')) el.remove();
+  }
+  const d = (s) => { const [y, m, dd] = s.split('-').map(Number); return Date.UTC(y, m - 1, dd); };
+  const S = d('2026-12-01'), E = d('2027-11-01');
+  const pc = (t) => ((t - S) / (E - S) * 100).toFixed(3) + '%';
+  const span = (a, b) => ((d(b) - d(a)) / (E - S) * 100).toFixed(3) + '%';
+  const months = ['dic', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct'];
+  const starts = months.map((_, i) => Date.UTC(2026, 11 + i, 1));
+  const field = [
+    ['Recolección', '2026-12-01', '2027-02-20'],
+    ['Poda y abonado', '2027-02-01', '2027-04-15'],
+    ['Tratamientos', '2027-03-20', '2027-05-31'],
+    ['Riego', '2027-06-01', '2027-09-15'],
+    ['Tratamiento de otoño', '2027-09-01', '2027-10-25'],
+  ];
+  const rel = [
+    ['0.2', '2026-12-11', '2027-01-08'], ['0.3', '2027-01-08', '2027-02-05'], ['0.4', '2027-02-05', '2027-03-19'],
+    ['0.5', '2027-03-19', '2027-04-30'], ['0.6', '2027-04-30', '2027-06-25'], ['0.7', '2027-06-25', '2027-08-20'],
+    ['0.8', '2027-08-20', '2027-09-10'], ['0.9', '2027-09-10', '2027-09-24'],
+  ];
+  const grid = starts.map((t) => `<i class="gl" style="left:${pc(t)}"></i>`).join('') + `<i class="now" style="left:${pc(d('2026-12-10'))}"></i>`;
+  let h = `<div class="tl-row months"><span></span><div class="track">${months.map((m, i) => `<b style="left:${pc(starts[i])}">${m}</b>`).join('')}</div></div>`;
+  h += '<div class="tl-row lane"><span>En el olivar</span><div></div></div>';
+  h += field.map(([n, a, b]) => `<div class="tl-row"><span>${n}</span><div class="track">${grid}<i class="bar" style="left:${pc(d(a))};width:${span(a, b)}"></i></div></div>`).join('');
+  h += '<div class="tl-row lane"><span>Savia</span><div></div></div>';
+  h += `<div class="tl-row rel"><span>Versiones</span><div class="track">${grid}${rel.map(([n, a, b]) => `<b class="seg" style="left:${pc(d(a))};width:calc(${span(a, b)} - 3px)" title="v${n}">${n}</b>`).join('')}<b class="seg v1" style="left:${pc(d('2027-10-01'))}" title="v1.0, 1 oct 2027">1.0</b></div></div>`;
+  document.getElementById('tl').innerHTML = h;
+}
+</script>
+</body>
+</html>
