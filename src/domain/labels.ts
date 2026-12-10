@@ -1,6 +1,12 @@
 import type { Irrigation, TreeStatus, WorkType } from './types';
 
-export const workTypes: WorkType[] = ['pruning', 'fertilizing', 'treatment', 'irrigation', 'harvest'];
+export const workTypes = [
+  'pruning',
+  'fertilizing',
+  'treatment',
+  'irrigation',
+  'harvest',
+] as const satisfies readonly WorkType[];
 
 export const workTypeLabel: Record<WorkType, string> = {
   pruning: 'Poda',

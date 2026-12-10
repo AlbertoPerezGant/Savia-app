@@ -26,6 +26,8 @@ export type Parcel = {
   treeCount: number;
   variety?: string;
   irrigation?: Irrigation;
+  /** Part of the sample data, which can be cleared from Ajustes. */
+  sample?: boolean;
 };
 
 export type TreeStatus = 'productive' | 'young' | 'sick';
@@ -36,6 +38,7 @@ export type Farm = {
   parcels: Parcel[];
   /** Trees per status across the farm, when they have been counted. */
   treeStatusCounts?: Record<TreeStatus, number>;
+  sample?: boolean;
 };
 
 export type TreeEventKind = 'harvest' | 'treatment' | 'pruning' | 'incident';
@@ -79,6 +82,8 @@ export type Work = {
   date: IsoDate;
   scope: WorkScope;
   costCents: Cents;
+  notes?: string;
+  sample?: boolean;
 };
 
 /** Hours one worker spent on a work. */
