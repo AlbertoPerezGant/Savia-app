@@ -7,12 +7,18 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
+import { RepositoriesContext } from './data/repositories/context';
+import { createMemoryRepositories } from './data/repositories/memory';
 import './styles/app.css';
+
+const repositories = createMemoryRepositories();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <RepositoriesContext value={repositories}>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </RepositoriesContext>
   </StrictMode>,
 );

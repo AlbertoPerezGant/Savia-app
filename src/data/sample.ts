@@ -1,191 +1,299 @@
-// Sample data shown in the PoC. Every figure here comes from the design mockups
-// and is labelled "datos de ejemplo" in the UI where the design does so.
+// Sample data shown in the prototype. Every figure comes from the design mockups;
+// the UI labels it "datos de ejemplo" where the design does. Screens never import
+// this file: they read it through the repositories (src/data/repositories).
 
-export const CAMPAIGN = 'Campaña 2026/27';
+import type {
+  Campaign,
+  CampaignHarvest,
+  Farm,
+  FarmDocument,
+  Share,
+  Supply,
+  Tree,
+  Work,
+  WorkWeek,
+} from '../domain/types';
 
-export type Parcel = {
-  id: string;
-  name: string;
-  area: string;
-  trees: number;
-  variety?: string;
-  irrigation?: string;
+const COLLADO = '81f47867-36c2-4805-a90c-f9f04ed57be4';
+const SOLANA = 'c31e427b-71ec-4e2e-94cd-d9d2918c1404';
+const NORTE = 'af15e72f-6542-4ae2-b883-688361f9db00';
+const POZO = 'fd93da70-4b18-47dd-8e2e-ac4c874db786';
+const ERA_ALTA = '07c33b89-5c50-46c5-9e15-10f9adcadda6';
+const CAMPAIGN = '20fe9e9b-f57c-4c62-80c7-499112a330cb';
+
+export type SampleData = {
+  campaign: Campaign;
+  farms: Farm[];
+  trees: Tree[];
+  works: Work[];
+  workWeek: WorkWeek;
+  supplies: Supply[];
+  harvest: CampaignHarvest;
+  shares: Share[];
+  documents: FarmDocument[];
 };
 
-export type Farm = {
-  id: string;
-  name: string;
-  area: string;
-  trees: number;
-  parcels: Parcel[];
-};
+export const sampleData: SampleData = {
+  campaign: { id: CAMPAIGN, startYear: 2026 },
 
-export const farms: Farm[] = [
-  {
-    id: 'el-collado',
-    name: 'El Collado',
-    area: '4,2 ha',
-    trees: 530,
+  farms: [
+    {
+      id: COLLADO,
+      name: 'El Collado',
+      parcels: [
+        {
+          id: NORTE,
+          farmId: COLLADO,
+          name: 'Parcela Norte',
+          areaM2: 24_000,
+          treeCount: 310,
+          variety: 'Picual',
+          irrigation: 'dry',
+        },
+        {
+          id: POZO,
+          farmId: COLLADO,
+          name: 'Parcela del Pozo',
+          areaM2: 18_000,
+          treeCount: 220,
+          variety: 'Arbequina',
+          irrigation: 'irrigated',
+        },
+      ],
+      treeStatusCounts: { productive: 480, young: 30, sick: 20 },
+    },
+    {
+      id: SOLANA,
+      name: 'La Solana',
+      parcels: [{ id: ERA_ALTA, farmId: SOLANA, name: 'Era Alta', areaM2: 31_000, treeCount: 400 }],
+    },
+  ],
+
+  trees: [
+    {
+      id: 'db4f1f4f-dd9b-40a9-a2de-cbd4c40a2344',
+      farmId: COLLADO,
+      parcelId: NORTE,
+      number: 12,
+      row: 3,
+      status: 'productive',
+      plantedYear: 1998,
+      trunkCm: 62,
+      code: 'PN-F3-12',
+      history: [
+        {
+          id: '9321cd49-e1d2-41e6-8a1b-13614e7f34c3',
+          title: 'Recolección',
+          date: '2026-11-12',
+          kind: 'harvest',
+          kg: 22,
+          note: 'árbol testigo',
+        },
+        {
+          id: 'cf1c39ff-4cc1-41f3-9374-47306eff71c9',
+          title: 'Tratamiento cobre',
+          date: '2026-09-20',
+          kind: 'treatment',
+          note: 'Heredado de la parcela',
+        },
+        {
+          id: 'bbb97210-83f0-4c42-b217-63693cbacd39',
+          title: 'Poda de mantenimiento',
+          date: '2026-02-15',
+          kind: 'pruning',
+          note: 'Heredado de la fila 3',
+        },
+        {
+          id: '84aaef53-5786-41d3-8887-4442c92cd5a1',
+          title: 'Incidencia: repilo leve',
+          date: '2025-03-03',
+          kind: 'incident',
+          note: 'Individual · con 2 fotos',
+        },
+      ],
+    },
+    {
+      id: '1d449589-0ecb-4bc0-939c-f145a989f530',
+      farmId: COLLADO,
+      parcelId: NORTE,
+      number: 13,
+      row: 3,
+      status: 'productive',
+    },
+    {
+      id: 'e8edd373-0afe-438d-8de5-daafbbb0b55f',
+      farmId: COLLADO,
+      parcelId: NORTE,
+      number: 14,
+      row: 3,
+      status: 'sick',
+    },
+    { id: '04f648ce-2775-4fac-8733-8b764137decf', farmId: COLLADO, parcelId: POZO, number: 3, row: 1, status: 'young' },
+    {
+      id: '9a13666c-f2b0-44a7-aa18-b66ff35ee14d',
+      farmId: COLLADO,
+      parcelId: POZO,
+      number: 4,
+      row: 1,
+      status: 'productive',
+    },
+  ],
+
+  works: [
+    {
+      id: '31af2f42-92c8-447d-a79e-340474f62f33',
+      title: 'Poda',
+      type: 'pruning',
+      date: '2026-12-07',
+      scope: { farmId: COLLADO, parcelId: NORTE, rows: { from: 1, to: 8 } },
+      costCents: 18_000,
+    },
+    {
+      id: '3932975f-23c6-48f3-bb28-a42c393fd158',
+      title: 'Abonado',
+      type: 'fertilizing',
+      date: '2026-11-29',
+      scope: { farmId: COLLADO, parcelId: POZO },
+      costCents: 7_200,
+    },
+    {
+      id: 'ed62ea9d-6477-4bff-b773-77ba384ab439',
+      title: 'Tratamiento cobre',
+      type: 'treatment',
+      date: '2026-09-20',
+      scope: { farmId: COLLADO, parcelId: NORTE },
+      costCents: 9_500,
+    },
+    {
+      id: 'e90c52a7-f4f1-43e7-b4d2-b61f2efe0f8c',
+      title: 'Poda de mantenimiento',
+      type: 'pruning',
+      date: '2026-02-15',
+      scope: { farmId: COLLADO, parcelId: NORTE, rows: { from: 3, to: 3 } },
+      costCents: 6_000,
+    },
+  ],
+
+  workWeek: {
+    start: '2026-12-01',
+    end: '2026-12-07',
+    logs: [
+      {
+        id: '2aea1f62-a6d2-4f04-8e5c-2acc54831d88',
+        worker: 'Jornalero A',
+        date: '2026-12-07',
+        hours: 8,
+        amountCents: 9_600,
+        workType: 'pruning',
+        scope: { farmId: COLLADO, parcelId: NORTE, rows: { from: 1, to: 8 } },
+      },
+      {
+        id: 'cbfac710-72cc-4984-bc35-9e6402388316',
+        worker: 'Jornalero A',
+        date: '2026-12-03',
+        hours: 6,
+        amountCents: 7_200,
+        workType: 'fertilizing',
+        scope: { farmId: COLLADO, parcelId: POZO },
+      },
+      {
+        id: 'a26e37cd-4361-423b-b19f-8550b6c99252',
+        worker: 'Jornalero B',
+        date: '2026-12-02',
+        hours: 8,
+        amountCents: 9_600,
+        workType: 'pruning',
+        scope: { farmId: SOLANA, parcelId: ERA_ALTA },
+      },
+    ],
+  },
+
+  supplies: [
+    {
+      id: '169aed44-f7f7-430f-8c95-64f34c4c4c35',
+      name: 'Cobre oxicloruro',
+      unit: 'kg',
+      stock: 12,
+      minimum: 10,
+      capacity: 20,
+      expires: '2028-03',
+    },
+    {
+      id: '8363f0e7-abc7-4b0e-8c8b-c207eeced225',
+      name: 'Abono NPK 15-15-15',
+      unit: 'kg',
+      stock: 400,
+      minimum: 200,
+      capacity: 500,
+    },
+    {
+      id: 'e8e5e09d-a5b7-4592-af36-17311338cf3e',
+      name: 'Gasoil agrícola',
+      unit: 'L',
+      stock: 80,
+      minimum: 100,
+      capacity: 270,
+    },
+  ],
+
+  harvest: {
+    campaignId: CAMPAIGN,
+    oilLitres: 3_600,
     parcels: [
-      { id: 'norte', name: 'Parcela Norte', area: '2,4 ha', trees: 310, variety: 'Picual', irrigation: 'Secano' },
-      { id: 'pozo', name: 'Parcela del Pozo', area: '1,8 ha', trees: 220, variety: 'Arbequina', irrigation: 'Riego' },
+      {
+        id: '74cd894f-67fa-4ef4-a302-a90ac7e23419',
+        campaignId: CAMPAIGN,
+        parcelId: NORTE,
+        harvestKg: 7_200,
+        incomeCents: 383_500,
+        expenseCents: 150_000,
+      },
+      {
+        id: 'b693d066-7513-488b-95cd-32411244792d',
+        campaignId: CAMPAIGN,
+        parcelId: POZO,
+        harvestKg: 4_600,
+        incomeCents: 245_000,
+        expenseCents: 120_000,
+      },
+      {
+        id: '74263250-3886-4694-96ce-d138efb5422c',
+        campaignId: CAMPAIGN,
+        parcelId: ERA_ALTA,
+        harvestKg: 6_600,
+        incomeCents: 351_500,
+        expenseCents: 150_000,
+      },
     ],
   },
-  {
-    id: 'la-solana',
-    name: 'La Solana',
-    area: '3,1 ha',
-    trees: 400,
-    parcels: [{ id: 'era-alta', name: 'Era Alta', area: '3,1 ha', trees: 400 }],
-  },
-];
 
-export const findFarm = (id: string | undefined) => farms.find((f) => f.id === id);
-
-export const parcelLabel = (n: number) => `${n} ${n === 1 ? 'parcela' : 'parcelas'}`;
-
-export type TreeStatus = 'productive' | 'young' | 'sick';
-
-export const treeStatusLabel: Record<TreeStatus, string> = {
-  productive: 'Productivo',
-  young: 'Joven',
-  sick: 'Enfermo',
-};
-
-export type TreeEvent = {
-  title: string;
-  date: string;
-  detail: string;
-  kind: 'harvest' | 'treatment' | 'pruning' | 'incident';
-};
-
-export type Tree = {
-  id: string;
-  farmId: string;
-  parcelId: string;
-  number: number;
-  row: number;
-  status: TreeStatus;
-  planted?: string;
-  trunk?: string;
-  code?: string;
-  history?: TreeEvent[];
-};
-
-export const trees: Tree[] = [
-  {
-    id: 'pn-12',
-    farmId: 'el-collado',
-    parcelId: 'norte',
-    number: 12,
-    row: 3,
-    status: 'productive',
-    planted: '1998',
-    trunk: '62 cm',
-    code: 'PN-F3-12',
-    history: [
-      { title: 'Recolección', date: '12/11/2026', detail: '22 kg · árbol testigo', kind: 'harvest' },
-      { title: 'Tratamiento cobre', date: '20/09/2026', detail: 'Heredado de la parcela', kind: 'treatment' },
-      { title: 'Poda de mantenimiento', date: '15/02/2026', detail: 'Heredado de la fila 3', kind: 'pruning' },
-      { title: 'Incidencia: repilo leve', date: '03/03/2025', detail: 'Individual · con 2 fotos', kind: 'incident' },
-    ],
-  },
-  { id: 'pn-13', farmId: 'el-collado', parcelId: 'norte', number: 13, row: 3, status: 'productive' },
-  { id: 'pn-14', farmId: 'el-collado', parcelId: 'norte', number: 14, row: 3, status: 'sick' },
-  { id: 'pp-3', farmId: 'el-collado', parcelId: 'pozo', number: 3, row: 1, status: 'young' },
-  { id: 'pp-4', farmId: 'el-collado', parcelId: 'pozo', number: 4, row: 1, status: 'productive' },
-];
-
-export const treeSummary: Record<string, string> = {
-  'el-collado': '530 olivos · 480 productivos · 30 jóvenes · 20 enfermos (datos de ejemplo)',
-};
-
-export type WorkType = 'Poda' | 'Abonado' | 'Tratamiento' | 'Riego' | 'Recolección';
-
-export const workTypes: WorkType[] = ['Poda', 'Abonado', 'Tratamiento', 'Riego', 'Recolección'];
-
-export type Work = {
-  title: string;
-  type: WorkType;
-  date: string;
-  farmId: string;
-  scope: string;
-  cost: string;
-};
-
-export const works: Work[] = [
-  { title: 'Poda', type: 'Poda', date: '07/12/2026', farmId: 'el-collado', scope: 'Parcela Norte, filas 1 a 8', cost: '180 €' },
-  { title: 'Abonado', type: 'Abonado', date: '29/11/2026', farmId: 'el-collado', scope: 'Parcela del Pozo, toda', cost: '72 €' },
-  { title: 'Tratamiento cobre', type: 'Tratamiento', date: '20/09/2026', farmId: 'el-collado', scope: 'Parcela Norte, toda', cost: '95 €' },
-  { title: 'Poda de mantenimiento', type: 'Poda', date: '15/02/2026', farmId: 'el-collado', scope: 'Parcela Norte, fila 3', cost: '60 €' },
-];
-
-export const recentWorks = [
-  { title: 'Poda', date: '07/12/2026', where: 'El Collado · Parcela Norte, filas 1 a 8' },
-  { title: 'Abonado', date: '29/11/2026', where: 'El Collado · Parcela del Pozo' },
-];
-
-export const workReports = {
-  period: 'Semana del 1 al 7 de diciembre · ejemplo',
-  entries: [
-    { worker: 'Jornalero A', hours: '8 h · 96 €', detail: 'Poda · El Collado · Parcela Norte, filas 1 a 8' },
-    { worker: 'Jornalero A', hours: '6 h · 72 €', detail: 'Abonado · El Collado · Parcela del Pozo' },
-    { worker: 'Jornalero B', hours: '8 h · 96 €', detail: 'Poda · La Solana · Era Alta' },
+  shares: [
+    { id: 'c2fd74da-366e-47ac-a676-580df31dc26b', campaignId: CAMPAIGN, member: 'Alberto', percent: 40 },
+    { id: '6c5b562c-afdb-40a5-b2b0-bd9e076c376a', campaignId: CAMPAIGN, member: 'Familiar B', percent: 35 },
+    { id: 'd05deb16-f305-40d6-a108-d9f7c883d45a', campaignId: CAMPAIGN, member: 'Familiar C', percent: 25 },
   ],
-  total: '22 h · 264 €',
-};
 
-export type Supply = { name: string; stock: string; detail: string; level: number; low?: boolean };
-
-export const supplies: Supply[] = [
-  { name: 'Cobre oxicloruro', stock: '12 kg', detail: 'Mínimo 10 kg · caduca 03/2028', level: 60 },
-  { name: 'Abono NPK 15-15-15', stock: '400 kg', detail: 'Mínimo 200 kg', level: 80 },
-  { name: 'Gasoil agrícola', stock: '80 L', detail: 'Mínimo 100 L', level: 30, low: true },
-];
-
-/** Series colours used for the three parcels across charts. */
-export const seriesColors = ['var(--olive-600)', 'var(--olive-500)', 'var(--amber-500)'];
-
-export const dashboard = {
-  olives: '18.400 kg',
-  oil: '3.600 L',
-  production: [
-    { label: 'Parcela Norte · El Collado', farmId: 'el-collado', value: '7.200 kg', pct: 78 },
-    { label: 'Parcela del Pozo · El Collado', farmId: 'el-collado', value: '4.600 kg', pct: 50 },
-    { label: 'Era Alta · La Solana', farmId: 'la-solana', value: '6.600 kg', pct: 72 },
+  documents: [
+    {
+      id: '4a47db50-acc9-4b57-8ed4-d4b46a6d7d28',
+      name: 'Seguro agrario 2026',
+      expires: '2027-01-31',
+      scope: {},
+      file: 'pdf',
+    },
+    {
+      id: 'f4c5d14d-0f90-4dc2-a461-3ea5b066061b',
+      name: 'Arrendamiento Era Alta',
+      expires: '2028-06-30',
+      scope: { farmId: SOLANA },
+      file: 'pdf',
+    },
+    {
+      id: '806ecbdf-d29e-495d-b1f3-c475f9972c3a',
+      name: 'Escritura Parcela Norte',
+      expires: null,
+      scope: { farmId: COLLADO, parcelId: NORTE },
+      file: 'photo',
+    },
   ],
-  expenses: '4.200 €',
-  income: '9.800 €',
-  margin: '5.600 €',
-};
-
-export const profitability = {
-  average: '767 €/ha',
-  averageDetail: 'Margen 5.600 € sobre 7,3 ha',
-  parcels: [
-    { farm: 'El Collado', parcel: 'Parcela Norte', perHa: '973 €/ha', pct: 100, detail: 'Ingresos 3.835 € · Gastos 1.500 € · Coste 0,21 €/kg' },
-    { farm: 'El Collado', parcel: 'Parcela del Pozo', perHa: '694 €/ha', pct: 71, detail: 'Ingresos 2.450 € · Gastos 1.200 € · Coste 0,26 €/kg' },
-    { farm: 'La Solana', parcel: 'Era Alta', perHa: '650 €/ha', pct: 67, detail: 'Ingresos 3.515 € · Gastos 1.500 € · Coste 0,23 €/kg' },
-  ],
-};
-
-export const familyShare = {
-  total: '5.600 €',
-  members: [
-    { name: 'Alberto', share: '40 % · 2.240 €', pct: 40 },
-    { name: 'Familiar B', share: '35 % · 1.960 €', pct: 35 },
-    { name: 'Familiar C', share: '25 % · 1.400 €', pct: 25 },
-  ],
-};
-
-export const documents = [
-  { name: 'Seguro agrario 2026', expiry: 'Vence 31/01/2027', expiringSoon: true, detail: 'Todas las fincas · PDF' },
-  { name: 'Arrendamiento Era Alta', expiry: 'Vence 30/06/2028', detail: 'La Solana · PDF' },
-  { name: 'Escritura Parcela Norte', expiry: 'Sin vencimiento', detail: 'El Collado · Parcela Norte · foto' },
-];
-
-export const treeBadgeTone: Record<TreeStatus, 'ok' | 'young' | 'sick'> = {
-  productive: 'ok',
-  young: 'young',
-  sick: 'sick',
 };

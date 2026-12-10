@@ -160,6 +160,31 @@ button {
   gap: 8px;
 }
 
+.stack--flush-top {
+  padding-top: 0;
+}
+
+.stack--flush {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Two or more cards side by side, sharing the width. */
+.card-row {
+  padding: 10px var(--gutter) 0;
+  display: flex;
+  gap: 10px;
+}
+
+.card-row > * {
+  flex: 1;
+}
+
+/* A form that wraps a whole screen without adding a box of its own. */
+.contents {
+  display: contents;
+}
+
 .row-between {
   display: flex;
   justify-content: space-between;
@@ -183,6 +208,16 @@ button {
   font-weight: 600;
 }
 
+/* A highlighted figure: totals, margins. */
+.accent {
+  color: var(--olive-800);
+}
+
+/* A short explanatory line under a list. */
+.note {
+  padding: 4px 2px;
+}
+
 .footer-actions {
   margin-top: auto;
   padding: 16px var(--gutter) 0;
@@ -198,6 +233,10 @@ button {
 
 .card--highlight {
   background: var(--olive-100);
+}
+
+.card--compact {
+  padding: 10px 14px;
 }
 
 .card--warning {
@@ -546,6 +585,10 @@ button {
   gap: 16px;
 }
 
+.login__form .input {
+  padding: 0 14px;
+}
+
 .login__footer {
   margin-top: auto;
   padding: 32px 0;
@@ -635,4 +678,9 @@ button {
 
 .toolbar + .map {
   margin-top: 10px;
+}
+
+/* Drops the top padding of a block that follows another one closely. */
+.flush-top {
+  padding-top: 0;
 }

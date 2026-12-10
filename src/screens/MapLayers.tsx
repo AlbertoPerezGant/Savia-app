@@ -4,7 +4,7 @@ import { Card } from '../components/Card';
 import { ChipGroup } from '../components/ChipGroup';
 import { PageTitle } from '../components/PageTitle';
 import { ParcelTreeMap } from '../components/ParcelTreeMap';
-import { findFarm } from '../data/sample';
+import { useQuery } from '../data/useQuery';
 
 const baseOptions = [
   { value: 'ortho', label: 'Ortofoto' },
@@ -12,16 +12,19 @@ const baseOptions = [
 ] as const;
 
 export function MapLayers() {
-  const farm = findFarm(useParams().farmId);
+  const { farmId = '' } = useParams();
+  const data = useQuery(async (r) => ({ farm: await r.farms.get(farmId) }), [farmId]);
   const [base, setBase] = useState<'ortho' | 'topo'>('ortho');
   const [layers, setLayers] = useState({ sigpac: true, cadastre: false, trees: true });
+  if (!data) return null;
+  const { farm } = data;
   if (!farm) return <Navigate to="/fincas" replace />;
 
   const toggle = (key: keyof typeof layers) => setLayers((l) => ({ ...l, [key]: !l[key] }));
 
   return (
     <>
-      <PageTitle eyebrow={`${farm.name} · ${farm.parcels[0].name}`} title="Mapa y capas" />
+      <PageTitle eyebrow={[farm.name, farm.parcels[0]?.name].filter(Boolean).join(' · ')} title="Mapa y capas" />
       <ChipGroup
         label="Mapa base"
         options={baseOptions}

@@ -1,28 +1,47 @@
-import { ButtonLink } from '../components/Button';
 import { Badge } from '../components/Badge';
+import { ButtonLink } from '../components/Button';
 import { FarmsMap } from '../components/FarmsMap';
 import { NavRow } from '../components/NavRow';
 import { PageTitle } from '../components/PageTitle';
-import { CAMPAIGN, farms, parcelLabel } from '../data/sample';
+import { useQuery } from '../data/useQuery';
+import { farmAreaM2, farmTreeCount } from '../domain/farms';
+import { formatArea, formatCampaignName, formatCount } from '../lib/format';
 
 export function MyFarms() {
+  const data = useQuery(async (r) => {
+    const [campaign, farms] = await Promise.all([r.campaigns.current(), r.farms.list()]);
+    return { campaign, farms };
+  }, []);
+  if (!data) return null;
+  const { campaign, farms } = data;
+
   return (
     <>
-      <PageTitle eyebrow={CAMPAIGN} title="Mis fincas" aside={<Badge large>Sincronizado</Badge>} />
+      <PageTitle
+        eyebrow={formatCampaignName(campaign.startYear)}
+        title="Mis fincas"
+        aside={<Badge large>Sincronizado</Badge>}
+      />
       <div style={{ height: 4 }} />
       <FarmsMap />
-      <div style={{ margin: '12px 20px 0' }}>
-        <ButtonLink to="/fincas/el-collado/mapa" variant="outline" small>
-          Capas del mapa
-        </ButtonLink>
-      </div>
+      {farms[0] && (
+        <div style={{ margin: '12px 20px 0' }}>
+          <ButtonLink to={`/fincas/${farms[0].id}/mapa`} variant="outline" small>
+            Capas del mapa
+          </ButtonLink>
+        </div>
+      )}
       <div className="stack" style={{ paddingTop: 16 }}>
         {farms.map((farm) => (
           <NavRow
             key={farm.id}
             to={`/fincas/${farm.id}`}
             title={farm.name}
-            subtitle={`${farm.area} · ${parcelLabel(farm.parcels.length)} · ${farm.trees} olivos`}
+            subtitle={[
+              formatArea(farmAreaM2(farm)),
+              formatCount(farm.parcels.length, 'parcela', 'parcelas'),
+              formatCount(farmTreeCount(farm), 'olivo', 'olivos'),
+            ].join(' · ')}
             height={64}
           />
         ))}

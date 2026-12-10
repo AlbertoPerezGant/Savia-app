@@ -26,10 +26,10 @@ export function Login() {
         }}
       >
         <Field id="email" label="Correo electrónico">
-          <TextInput id="email" type="email" autoComplete="email" placeholder="nombre@correo.com" style={{ padding: '0 14px' }} />
+          <TextInput id="email" type="email" autoComplete="email" placeholder="nombre@correo.com" />
         </Field>
         <Field id="password" label="Contraseña">
-          <TextInput id="password" type="password" autoComplete="current-password" placeholder="Tu contraseña" style={{ padding: '0 14px' }} />
+          <TextInput id="password" type="password" autoComplete="current-password" placeholder="Tu contraseña" />
         </Field>
         <a href="#" className="text-link">
           ¿Has olvidado la contraseña?

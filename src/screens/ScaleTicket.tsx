@@ -2,9 +2,8 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Field, Select, TextInput } from '../components/Field';
 import { PageTitle } from '../components/PageTitle';
-import { farms } from '../data/sample';
-
-const parcelOptions = farms.flatMap((f) => f.parcels.map((p) => `${f.name} · ${p.name}`));
+import { useQuery } from '../data/useQuery';
+import { parcelOptions } from '../domain/farms';
 
 /** Placeholder for the camera view of the ticket; the highlighted line is the recognised weight. */
 function TicketScan() {
@@ -22,8 +21,12 @@ function TicketScan() {
 }
 
 export function ScaleTicket() {
+  const farms = useQuery((r) => r.farms.list(), []);
+  if (!farms) return null;
+  const parcels = parcelOptions(farms);
+
   return (
-    <form style={{ display: 'contents' }} onSubmit={(e) => e.preventDefault()}>
+    <form className="contents" onSubmit={(e) => e.preventDefault()}>
       <PageTitle eyebrow="Datos de ejemplo" title="Vale de báscula" />
       <TicketScan />
 
@@ -44,9 +47,11 @@ export function ScaleTicket() {
           <TextInput id="ticket-mill" defaultValue="Almazara [nombre]" />
         </Field>
         <Field id="ticket-parcel" label="Finca · Parcela">
-          <Select id="ticket-parcel" defaultValue={parcelOptions[0]}>
-            {parcelOptions.map((o) => (
-              <option key={o}>{o}</option>
+          <Select id="ticket-parcel" defaultValue={parcels[0]?.value}>
+            {parcels.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
             ))}
           </Select>
         </Field>

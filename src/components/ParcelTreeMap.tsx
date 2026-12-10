@@ -1,4 +1,4 @@
-import type { TreeStatus } from '../data/sample';
+import type { TreeStatus } from '../domain/types';
 
 type ParcelTreeMapProps = {
   base: 'ortho' | 'topo';

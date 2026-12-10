@@ -3,7 +3,10 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { PageTitle } from '../components/PageTitle';
-import { findFarm, treeBadgeTone, treeStatusLabel, trees, type TreeEvent } from '../data/sample';
+import { useQuery } from '../data/useQuery';
+import { treeStatusLabel, treeStatusTone } from '../domain/labels';
+import type { TreeEvent } from '../domain/types';
+import { formatDate, formatKg } from '../lib/format';
 
 const eventColor: Record<TreeEvent['kind'], string> = {
   harvest: 'var(--olive-600)',
@@ -12,17 +15,26 @@ const eventColor: Record<TreeEvent['kind'], string> = {
   incident: 'var(--brown-600)',
 };
 
+const eventDetail = (e: TreeEvent) => [e.kg !== undefined && formatKg(e.kg), e.note].filter(Boolean).join(' · ');
+
 export function Tree() {
-  const { farmId, treeId } = useParams();
-  const farm = findFarm(farmId);
-  const tree = trees.find((t) => t.id === treeId && t.farmId === farmId);
+  const { farmId = '', treeId = '' } = useParams();
+  const data = useQuery(
+    async (r) => {
+      const [farm, tree] = await Promise.all([r.farms.get(farmId), r.trees.get(treeId)]);
+      return { farm, tree: tree?.farmId === farmId ? tree : undefined };
+    },
+    [farmId, treeId],
+  );
+  if (!data) return null;
+  const { farm, tree } = data;
   if (!farm || !tree) return <Navigate to={farm ? `/fincas/${farm.id}/olivos` : '/fincas'} replace />;
 
   const parcel = farm.parcels.find((p) => p.id === tree.parcelId);
   const facts = [
     ['Variedad', parcel?.variety],
-    ['Plantado', tree.planted],
-    ['Tronco', tree.trunk],
+    ['Plantado', tree.plantedYear?.toString()],
+    ['Tronco', tree.trunkCm !== undefined ? `${tree.trunkCm} cm` : undefined],
     ['Código', tree.code],
   ].filter(([, v]) => v);
 
@@ -32,7 +44,7 @@ export function Tree() {
         eyebrow={`${farm.name} · ${parcel?.name} · Fila ${tree.row}`}
         title={`Olivo nº ${tree.number}`}
         aside={
-          <Badge tone={treeBadgeTone[tree.status]} large>
+          <Badge tone={treeStatusTone[tree.status]} large>
             {treeStatusLabel[tree.status]}
           </Badge>
         }
@@ -54,21 +66,19 @@ export function Tree() {
         Historial
       </h2>
       {tree.history?.length ? (
-        <ol className="stack stack--tight" style={{ margin: 0, paddingTop: 0, listStyle: 'none' }}>
+        <ol className="stack stack--tight stack--flush-top" style={{ margin: 0, listStyle: 'none' }}>
           {tree.history.map((e) => (
-            <li key={`${e.title}-${e.date}`} className="timeline-item" style={{ borderLeftColor: eventColor[e.kind] }}>
+            <li key={e.id} className="timeline-item" style={{ borderLeftColor: eventColor[e.kind] }}>
               <div className="timeline-item__head">
                 <span>{e.title}</span>
-                <span className="timeline-item__date">{e.date}</span>
+                <span className="timeline-item__date">{formatDate(e.date)}</span>
               </div>
-              <div className="timeline-item__detail">{e.detail}</div>
+              <div className="timeline-item__detail">{eventDetail(e)}</div>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="empty" style={{ paddingTop: 0 }}>
-          Sin eventos registrados.
-        </p>
+        <p className="empty flush-top">Sin eventos registrados.</p>
       )}
 
       <div className="footer-actions">
