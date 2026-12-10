@@ -216,16 +216,16 @@ footer.band{color:var(--muted);font-size:15px}
 <section class="band" id="cambios">
   <div class="wrap">
     <h2>Lo nuevo es la frontera de los repositorios</h2>
-    <p class="intro">Desde la v0.3 los repositorios guardan fincas, parcelas y labores en IndexedDB, con su entrada en la outbox, y las pantallas se actualizan solas con <code>useLiveQuery</code>. En la 1.0 el sincronizador vaciará esa outbox hacia Supabase, sin que las pantallas cambien.</p>
+    <p class="intro">Desde la v0.3 los repositorios guardan fincas, parcelas y labores en IndexedDB, con su entrada en la outbox, y las pantallas se actualizan solas con <code>useLiveQuery</code>. Desde la v0.4 el sincronizador vacía esa outbox hacia Supabase y trae los cambios de los demás móviles, sin que las pantallas hayan cambiado.</p>
     <div class="cmp">
       <div class="panel">
-        <span class="tag">Hoy · v0.3</span>
-        <div class="chain"><span class="node">Pantallas</span><span class="arr" aria-hidden="true">→</span><span class="node new">Repositorios</span><span class="arr" aria-hidden="true">→</span><span class="node">Dexie + outbox</span></div>
+        <span class="tag">Hoy · v0.4</span>
+        <div class="chain"><span class="node">Pantallas</span><span class="arr" aria-hidden="true">→</span><span class="node new">Repositorios</span><span class="arr" aria-hidden="true">→</span><span class="node">Dexie + outbox</span><span class="arr" aria-hidden="true">⇄</span><span class="node">Supabase local</span></div>
         <ul>
           <li>PWA instalable que abre y guarda sin conexión; copia en JSON desde Ajustes.</li>
-          <li>Fincas, parcelas y labores reales, validadas con zod; olivos, cosecha y reparto siguen siendo de ejemplo.</li>
-          <li>La outbox se llena pero nadie la envía todavía: cada móvil va por su cuenta y el login no comprueba nada.</li>
-          <li>Los mapas son dibujos SVG sin coordenadas.</li>
+          <li>Cuentas, familias con roles y códigos de invitación; RLS por <code>household_id</code> con tests de pgTAP.</li>
+          <li>Fincas, parcelas, labores y fotos se sincronizan entre móviles: gana la última escritura por fila. Olivos, cosecha y reparto siguen siendo de ejemplo.</li>
+          <li>El servidor es, por ahora, Supabase en Docker; sin sus variables, la app sigue en modo local. Los mapas son dibujos SVG sin coordenadas.</li>
         </ul>
       </div>
       <div class="panel">
@@ -255,7 +255,7 @@ footer.band{color:var(--muted);font-size:15px}
           <li>Una transacción de Dexie escribe la labor y su entrada en la outbox, con un id UUID creado en el móvil.</li>
           <li>La lista se actualiza al momento (<code>useLiveQuery</code>) y la cabecera muestra «1 cambio pendiente».</li>
           <li class="hot">Vuelve la red: el sincronizador envía la outbox en orden, con upsert idempotente por id.</li>
-          <li class="hot">Postgres aplica la RLS y sella <code>updated_at</code>; los demás móviles lo reciben en su siguiente pull.</li>
+          <li class="hot">Postgres aplica la RLS, descarta lo que sea más antiguo que lo guardado (<code>updated_at</code>) y sella <code>synced_at</code> con su hora; los demás móviles lo reciben en su siguiente pull.</li>
         </ol>
       </div>
       <div class="panel">
@@ -311,7 +311,7 @@ footer.band{color:var(--muted);font-size:15px}
 <section class="band" id="datos">
   <div class="wrap">
     <h2>Todo cuelga de la explotación y comparte las columnas de sincronización</h2>
-    <p class="intro">Cada tabla lleva <code>id</code> (UUID creado en el móvil), <code>household_id</code>, <code>created_at</code>, <code>updated_at</code> (lo sella el servidor) y <code>deleted_at</code> (borrado lógico). Dinero en céntimos, pesos en kg y superficies en m², siempre enteros.</p>
+    <p class="intro">Cada tabla lleva <code>id</code> (UUID creado en el móvil), <code>household_id</code>, <code>created_at</code>, <code>updated_at</code> (la hora del cambio en el móvil, que decide qué escritura gana), <code>deleted_at</code> (borrado lógico) y <code>synced_at</code> (lo sella el servidor y es el cursor de cada pull). Dinero en céntimos, pesos en kg y superficies en m², siempre enteros.</p>
     <div class="tw">
       <table class="stack">
         <thead><tr><th>Entidad</th><th>Campos clave</th><th>Notas</th></tr></thead>

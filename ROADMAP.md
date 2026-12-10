@@ -18,7 +18,7 @@ móviles en primavera, cerrar las cuentas en verano y llegar a la cosecha con to
 |---|---|---|---|
 | v0.1 | Prototipo navegable | ✅ 10 dic 2026 | Recolección 2026/27 |
 | v0.2 | Cimientos | ✅ 10 dic 2026 | Recolección |
-| v0.3 | Datos en el móvil, sin conexión | 5 feb 2027 | Fin de la recolección, empieza la poda |
+| v0.3 | Datos en el móvil, sin conexión | ✅ 10 dic 2026 | Fin de la recolección, empieza la poda |
 | v0.4 | Cuentas, familia y sincronización | 19 mar 2027 | Poda y abonado |
 | v0.5 | Mapa, parcelas y olivos | 30 abr 2027 | Tratamientos de primavera |
 | v0.6 | Campaña completa | 25 jun 2027 | Riego |
@@ -69,7 +69,10 @@ Preparar el código para crecer sin romper lo que ya hay.
 **Criterio de salida:** CI en verde, la app se ve idéntica al prototipo y no queda ninguna
 cadena preformateada en los datos.
 
-## v0.3 · Datos en el móvil, sin conexión (→ 5 feb 2027)
+## v0.3 · Datos en el móvil, sin conexión ✅
+
+Hecho el 10 dic 2026. El criterio de salida se comprueba con Playwright en Chromium (modo sin
+conexión, cerrar y volver a abrir); la prueba en móviles reales se hace en la v0.9.
 
 Que Alberto pueda registrar la poda real en su móvil, aunque todavía sin compartir con nadie.
 
@@ -92,20 +95,26 @@ se vuelve a abrir y la labor sigue ahí.
 
 Varios móviles, una sola explotación.
 
-- [ ] Proyecto Supabase en región UE; migraciones SQL en `supabase/migrations` y `seed.sql`
-- [ ] Tipos generados de la base de datos (`supabase gen types`)
-- [ ] Columnas comunes en todas las tablas: `id`, `household_id`, `created_at`, `updated_at`, `deleted_at`
-- [ ] RLS: cada persona solo ve las filas de su explotación; tests de las políticas
-- [ ] Login real, «¿Has olvidado la contraseña?», crear cuenta y «Entrar con código de invitación»
-- [ ] Roles: administrador (gestiona miembros, porcentajes y documentos) y miembro
-- [ ] Sincronizador: envía la outbox en orden (upsert idempotente por id) y recibe cambios por `updated_at`
-- [ ] Conflictos: gana la última escritura por fila; los borrados son lógicos
-- [ ] Fotos: subida a Storage en segundo plano cuando hay red
-- [ ] Insignia real en la cabecera: «Sincronizado», «3 cambios pendientes», «Sin conexión»
-- [ ] Al entrar por primera vez, los datos locales de v0.3 suben a la cuenta sin duplicarse
+Hecho en local el 10 dic 2026: todo funciona contra el Supabase local (Docker) y la CI lo
+comprueba. Falta crear el proyecto en la nube y publicar la app con sus variables.
+
+- [ ] Proyecto Supabase en región UE y la app publicada con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`
+- [x] Supabase local (`npx supabase start`); migraciones SQL en `supabase/migrations` y `seed.sql` con datos inventados
+- [x] Tipos generados de la base de datos (`npm run db:types`); la CI comprueba que están al día
+- [x] Columnas comunes en todas las tablas: `id`, `household_id`, `created_at`, `updated_at`, `deleted_at`, y `synced_at`, que pone el servidor
+- [x] RLS: cada persona solo ve las filas de su explotación; tests de las políticas con pgTAP (`npm run db:test`)
+- [x] Login real, «¿Has olvidado la contraseña?», crear cuenta y «Entrar con código de invitación» (código de un uso que caduca en 7 días)
+- [x] Roles: administrador (invita, cambia roles y quita miembros, en Ajustes › Miembros) y miembro
+- [x] Sincronizador: envía la outbox en orden (upsert idempotente por id) y recibe los cambios por `synced_at`, la hora del servidor
+- [x] Conflictos: gana la última escritura por fila (`updated_at`); los borrados son lógicos
+- [x] Fotos: subida a Storage en segundo plano cuando hay red, y descarga en los demás móviles
+- [x] Insignia real en «Mis fincas»: «Sincronizado», «3 cambios pendientes», «Sin conexión» (y «Solo en este móvil» sin servidor)
+- [x] Al entrar por primera vez, los datos locales de v0.3 suben a la cuenta sin duplicarse; los de ejemplo se quedan en el móvil
+- [x] Sin las variables de Supabase, la app sigue en modo local, como en la v0.3
 
 **Criterio de salida:** dos móviles de la familia registran labores sin conexión a la vez y,
-al recuperar la red, los dos ven todo sin pérdidas ni duplicados.
+al recuperar la red, los dos ven todo sin pérdidas ni duplicados. Se comprueba con
+Playwright contra el Supabase local (`npm run e2e:sync`), con fotos incluidas.
 
 ## v0.5 · Mapa, parcelas y olivos (→ 30 abr 2027)
 
@@ -172,6 +181,7 @@ familia (diferencia menor de 1 €) y la liquidación en PDF se acepta tal cual.
 Congelación de funciones: solo errores, rendimiento y seguridad.
 
 - [ ] Toda la familia usa la app a diario con su propia cuenta
+- [ ] Prueba en móviles reales, Android e iOS: instalación, modo avión y que el navegador no borre los datos. Hasta aquí, las versiones se validan con Playwright
 - [ ] Pruebas de sincronización con cortes de red (modo avión intermitente, dos móviles editando)
 - [ ] Revisión de accesibilidad (WCAG 2.2 AA): contraste, tamaño de los objetivos táctiles y lector de pantalla
 - [ ] Rendimiento: carga en menos de 2,5 s en 4G en un móvil de gama media
