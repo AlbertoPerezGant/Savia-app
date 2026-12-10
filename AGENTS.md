@@ -10,15 +10,23 @@ parcelas y olivos sobre el mapa, labores de la campaña, partes de trabajo, insu
 báscula, dashboards de rentabilidad, reparto familiar y documentos. La interfaz está en
 español de España.
 
-## Estado actual: v0.2, cimientos
+## Estado actual: v0.3, datos en el móvil y sin conexión
 
-- 18 pantallas construidas a partir del canvas de diseño «Savia — Mockups PoC».
-- Todos los datos son de ejemplo (`src/data/sample.ts`) y llegan a las pantallas a través de
-  repositorios en memoria. No hay backend, persistencia ni autenticación.
+- PWA instalable que funciona sin red: el service worker (`vite-plugin-pwa`) guarda la app
+  y las fuentes en la primera visita.
+- Fincas, parcelas, labores y sus fotos viven en IndexedDB (Dexie, `src/data/db.ts`). La
+  base arranca con los datos de ejemplo, que se borran desde Ajustes. Cada cambio entra en
+  la tabla `outbox`, que la v0.4 enviará al servidor.
+- Se pueden dar de alta y editar fincas y parcelas, y «Nueva labor» guarda de verdad. Ajustes
+  exporta e importa una copia en JSON.
+- Olivos, partes, insumos, cosecha, reparto y documentos siguen siendo datos de ejemplo en
+  memoria hasta su versión del roadmap.
+- No hay backend ni autenticación: el login navega a `/fincas` sin comprobar nada, y los
+  mapas son SVG ilustrativos.
+- Las 4 pantallas de fincas y parcelas no están en el canvas: se hicieron con las piezas
+  existentes y quedan pendientes de pasar al diseño.
 - Hay typecheck, ESLint, Prettier, tests unitarios (Vitest), tests de extremo a extremo
   (Playwright) y CI en GitHub Actions.
-- Los formularios no guardan (`onSubmit` solo hace `preventDefault`), el login navega a
-  `/fincas` sin comprobar nada y los mapas son SVG ilustrativos.
 - El plan hasta la 1.0 está en [ROADMAP.md](ROADMAP.md) y la arquitectura objetivo en
   [docs/arquitectura.html](docs/arquitectura.html). Antes de una tarea grande, mira en qué
   versión del roadmap encaja y sigue sus decisiones.
@@ -35,6 +43,7 @@ npm run lint      # ESLint
 npm run format    # Prettier (format:check solo comprueba)
 npm test          # Vitest, una pasada (test:watch para el modo vigilancia)
 npm run e2e       # Playwright a 390×844 y 360×740 sobre el build, en el puerto 4173
+npm run icons     # vuelve a dibujar los iconos de la PWA en public/ desde el logo
 ```
 
 Node 22. La primera vez, `npx playwright install chromium`. La CI
@@ -46,17 +55,20 @@ Node 22. La primera vez, `npx playwright install chromium`. La CI
 |---|---|
 | `src/main.tsx` | Monta React con `BrowserRouter` y los repositorios, e importa fuentes y `app.css` |
 | `src/App.tsx` | Todas las rutas. El login va fuera del layout; el resto, dentro de `AppLayout` |
-| `src/components/` | UI compartida: `AppHeader`, `AppLayout`, `TabBar`, `PageTitle`, `NavRow`, `Card`, `ChipGroup`, `Badge`, `Button`/`ButtonLink`, `Field`/`TextInput`/`Select`, `ParcelSelect`, `ProgressBar`, `Stat`, `FarmsMap`, `ParcelTreeMap`, `LogoMark` |
+| `src/components/` | UI compartida: `AppHeader`, `AppLayout`, `TabBar`, `PageTitle`, `NavRow`, `Card`, `ChipGroup`, `Badge`, `Button`/`ButtonLink`, `Field`/`TextInput`/`Select` (con `error`), `ParcelSelect`, `PhotoPicker`, `FileButton`, `FormFooter`, `ProgressBar`, `Stat`, `FarmsMap`, `ParcelTreeMap`, `LogoMark` |
 | `src/screens/` | Una pantalla por archivo, con nombre en inglés |
-| `src/domain/` | Tipos del dominio (`types.ts`), etiquetas en español (`labels.ts`) y reglas puras: rentabilidad, reparto, avisos de documentos, insumos, ámbito de las labores. Con tests |
-| `src/lib/` | `format.ts` (formato es-ES de números, dinero, superficies y fechas; `formatDetails` une datos con « · »), `dates.ts`, `cx.ts` (clases CSS), `sum.ts` (`sumBy`), `options.ts` (`withAll` para filtros con «Todas»), `series.ts`. Con tests |
-| `src/data/repositories/` | Interfaces de los repositorios (`types.ts`), implementación en memoria y contexto de React |
-| `src/data/useQuery.ts` | Hook con el que las pantallas cargan datos de los repositorios |
+| `src/domain/` | Tipos del dominio (`types.ts`), etiquetas en español (`labels.ts`), esquemas zod de lo que se guarda (`schemas.ts`) y reglas puras: rentabilidad, reparto, avisos de documentos, insumos, ámbito de las labores. Con tests |
+| `src/lib/` | `format.ts` (formato es-ES de números, dinero, superficies y fechas; `formatDetails` une datos con « · »), `dates.ts`, `cx.ts` (clases CSS), `sum.ts` (`sumBy`), `options.ts` (`withAll` para filtros con «Todas»), `parse.ts` (lee «4,2», «96,50» y «07/12/2026»), `forms.ts`, `ids.ts` (`newId`), `storage.ts`, `download.ts`, `series.ts`. Con tests |
+| `src/data/db.ts` | La base de datos del móvil (Dexie): tablas, índices, `outbox` y carga de los datos de ejemplo. Solo la usan los repositorios |
+| `src/data/repositories/` | Interfaces (`types.ts`), la implementación sobre Dexie (`local.ts`), la de los datos que siguen en memoria (`memory.ts`), `createRepositories` (`index.ts`) y el contexto de React |
+| `src/data/backup.ts` | Formato de la copia de seguridad en JSON, validado con zod |
+| `src/data/useQuery.ts` | Hook con el que las pantallas cargan datos, en vivo con `useLiveQuery` |
 | `src/data/queries.ts` | Cargas que comparten varias pantallas (`currentHarvest`), para pasarlas a `useQuery` |
 | `src/data/sample.ts` | Datos de ejemplo, con ids UUID fijos. Solo lo leen los repositorios y los tests |
-| `src/hooks/` | Hooks compartidos (`useOnline`) |
-| `src/test/` | Configuración de Vitest y `renderScreen` para tests de pantallas |
-| `e2e/` | Tests de Playwright: las 18 rutas y un recorrido |
+| `src/hooks/` | Hooks compartidos: `useOnline` y `useFormSave` (validar y guardar un formulario) |
+| `src/test/` | Configuración de Vitest (con `fake-indexeddb`), `testDb` y `renderScreen` para tests de pantallas |
+| `e2e/` | Tests de Playwright: todas las rutas, sin conexión, instalación, fincas y copia de seguridad |
+| `scripts/` | `generate-icons.mjs`, que dibuja los iconos de la PWA |
 | `src/styles/tokens.css` | Colores, tipografías, radios y medidas del diseño |
 | `src/styles/app.css` | Clases de layout y de componentes |
 
@@ -69,8 +81,10 @@ Node 22. La primera vez, `npx playwright install chromium`. La CI
 | Olivos | `Trees.tsx` | `/fincas/:farmId/olivos` |
 | Olivo | `Tree.tsx` | `/fincas/:farmId/olivos/:treeId` |
 | Labores de la finca | `FarmWorks.tsx` | `/fincas/:farmId/labores` |
+| Nueva finca / Editar finca | `FarmForm.tsx` | `/fincas/nueva`, `/fincas/:farmId/editar` |
+| Nueva parcela / Editar parcela | `ParcelForm.tsx` | `/fincas/:farmId/parcelas/nueva`, `/fincas/:farmId/parcelas/:parcelId` |
 | Campaña | `Campaign.tsx` | `/campana` |
-| Nueva labor | `RegisterWork.tsx` | `/campana/labor` |
+| Nueva labor | `RegisterWork.tsx` | `/campana/labor` (`?finca=:farmId` elige la finca) |
 | Dictar labor | `DictateWork.tsx` | `/campana/dictar` |
 | Vale de báscula | `ScaleTicket.tsx` | `/campana/vale` |
 | Partes de trabajo | `WorkReports.tsx` | `/campana/partes` |
@@ -142,22 +156,30 @@ Node 22. La primera vez, `npx playwright install chromium`. La CI
 
 Hoy:
 
-- Las pantallas cargan datos con `useQuery((r) => r.farms.list(), [])`: devuelve `undefined`
-  mientras carga (la pantalla pinta `null`) y un id que no existe redirige con `<Navigate>`.
-  ESLint prohíbe importar `src/data/sample.ts` desde pantallas y componentes.
+- Las pantallas leen con `useQuery((r) => r.farms.list(), [])`: devuelve `undefined`
+  mientras carga (la pantalla pinta `null`), se vuelve a ejecutar sola cuando cambian las
+  tablas de Dexie que leyó, y un id que no existe redirige con `<Navigate>`. ESLint prohíbe
+  importar `src/data/sample.ts` desde pantallas y componentes.
+- Las pantallas escriben con `useRepositories()`. Los repositorios validan con los esquemas
+  de `src/domain/schemas.ts` y escriben la fila y su entrada en `outbox` en la misma
+  transacción de Dexie. Los datos de ejemplo llevan `sample: true` y nunca entran en la
+  outbox.
+- Un formulario lee el texto con `formText`, lo convierte con `src/lib/parse.ts` y guarda con
+  `useFormSave`, que valida con el mismo esquema y muestra los errores en cada `Field`.
+- Un cambio en las tablas de Dexie es una versión nueva en `db.ts`
+  (`this.version(2).stores(…)` con su `upgrade`); nunca se edita una versión publicada.
 - Los datos son números y fechas ISO; el texto se forma al pintar con `src/lib/format.ts` y
   `src/domain/labels.ts`. Nunca guardes cadenas ya formateadas (`'4,2 ha'`, `'180 €'`).
 - Los cálculos (márgenes, repartos, avisos) van en `src/domain` como funciones puras, con
   tests, no dentro de las pantallas.
 - Lo que es de ejemplo lleva «datos de ejemplo» en la interfaz, como en el diseño. No quites
-  esa marca hasta que el dato sea real.
+  esa marca hasta que el dato sea real; en las listas que mezclan datos reales y de ejemplo,
+  se muestra solo si hay alguno de ejemplo a la vista.
 
 Hacia la 1.0 (detalle en `ROADMAP.md`, apartado Principios):
 
 - Las pantallas leen y escriben solo a través de repositorios (`src/data/repositories`),
   nunca Dexie ni Supabase directamente.
-- Toda escritura va a IndexedDB y a la outbox en la misma transacción. La app nunca espera a
-  la red para guardar.
 - Dinero en céntimos, pesos en kg y superficies en m², siempre enteros. Fechas ISO
   (`YYYY-MM-DD`). El formato español solo en la UI, con los helpers de `src/lib/format.ts`.
 - Ids UUID generados en el cliente.
@@ -181,6 +203,9 @@ Hacia la 1.0 (detalle en `ROADMAP.md`, apartado Principios):
 - Pocas y justificadas. Las previstas están en el roadmap: `vite-plugin-pwa`, `dexie`, `zod`,
   `@supabase/supabase-js`, `maplibre-gl`, `vitest` y `@playwright/test`. Si propones otra,
   explica por qué.
+- Añadidas con justificación: `dexie-react-hooks` (`useLiveQuery`, del propio Dexie),
+  `workbox-window` (la pide `vite-plugin-pwa` para registrar el service worker) y
+  `fake-indexeddb` (IndexedDB en memoria para los tests).
 - Mantén las versiones mayores actuales: React 19, React Router 7, Vite 8 y TypeScript 5.9.
 
 ## Cómo añadir una pantalla

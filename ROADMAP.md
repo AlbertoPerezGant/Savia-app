@@ -73,14 +73,14 @@ cadena preformateada en los datos.
 
 Que Alberto pueda registrar la poda real en su móvil, aunque todavía sin compartir con nadie.
 
-- [ ] PWA con `vite-plugin-pwa`: manifiesto, iconos, service worker, instalable en Android e iOS
-- [ ] Dexie (IndexedDB) como fuente de verdad local; las pantallas leen con `useLiveQuery`
-- [ ] Tabla `outbox` escrita en la misma transacción que cada cambio (preparada para v0.4)
-- [ ] `navigator.storage.persist()` al instalar, para que el navegador no borre los datos
-- [ ] Alta y edición de fincas y parcelas reales (sin geometría todavía)
-- [ ] «Registrar labor» guarda de verdad: validación con zod, fotos como Blob en local
-- [ ] «Labores de la finca» y «Últimas labores» leen de la base local
-- [ ] Exportar e importar una copia en JSON desde Ajustes (red de seguridad hasta v0.4)
+- [x] PWA con `vite-plugin-pwa`: manifiesto, iconos, service worker, instalable en Android e iOS
+- [x] Dexie (IndexedDB) como fuente de verdad local; las pantallas leen con `useLiveQuery`
+- [x] Tabla `outbox` escrita en la misma transacción que cada cambio (preparada para v0.4)
+- [x] `navigator.storage.persist()` al instalar, para que el navegador no borre los datos
+- [x] Alta y edición de fincas y parcelas reales (sin geometría todavía)
+- [x] «Registrar labor» guarda de verdad: validación con zod, fotos como Blob en local
+- [x] «Labores de la finca» y «Últimas labores» leen de la base local
+- [x] Exportar e importar una copia en JSON desde Ajustes (red de seguridad hasta v0.4)
 
 **Criterio de salida:** con el móvil en modo avión se registra una labor, se cierra la app,
 se vuelve a abrir y la labor sigue ahí.

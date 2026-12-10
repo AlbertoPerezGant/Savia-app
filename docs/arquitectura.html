@@ -216,16 +216,16 @@ footer.band{color:var(--muted);font-size:15px}
 <section class="band" id="cambios">
   <div class="wrap">
     <h2>Lo nuevo es la frontera de los repositorios</h2>
-    <p class="intro">Desde la v0.2 las pantallas ya piden sus datos a repositorios, que hoy sirven los datos de ejemplo desde memoria. En la 1.0 esos mismos repositorios leerán de IndexedDB y sincronizarán con Supabase, sin que las pantallas cambien.</p>
+    <p class="intro">Desde la v0.3 los repositorios guardan fincas, parcelas y labores en IndexedDB, con su entrada en la outbox, y las pantallas se actualizan solas con <code>useLiveQuery</code>. En la 1.0 el sincronizador vaciará esa outbox hacia Supabase, sin que las pantallas cambien.</p>
     <div class="cmp">
       <div class="panel">
-        <span class="tag">Hoy · v0.2</span>
-        <div class="chain"><span class="node">18 pantallas</span><span class="arr" aria-hidden="true">→</span><span class="node new">Repositorios</span><span class="arr" aria-hidden="true">→</span><span class="node">memoria (sample.ts)</span></div>
+        <span class="tag">Hoy · v0.3</span>
+        <div class="chain"><span class="node">Pantallas</span><span class="arr" aria-hidden="true">→</span><span class="node new">Repositorios</span><span class="arr" aria-hidden="true">→</span><span class="node">Dexie + outbox</span></div>
         <ul>
-          <li>Datos como enteros (céntimos, kg, m²) y fechas ISO; <code>src/lib/format.ts</code> los pinta en español.</li>
-          <li>Los formularios no guardan nada y el login no comprueba la contraseña.</li>
+          <li>PWA instalable que abre y guarda sin conexión; copia en JSON desde Ajustes.</li>
+          <li>Fincas, parcelas y labores reales, validadas con zod; olivos, cosecha y reparto siguen siendo de ejemplo.</li>
+          <li>La outbox se llena pero nadie la envía todavía: cada móvil va por su cuenta y el login no comprueba nada.</li>
           <li>Los mapas son dibujos SVG sin coordenadas.</li>
-          <li>Typecheck, ESLint, Prettier, Vitest, Playwright y CI en GitHub Actions.</li>
         </ul>
       </div>
       <div class="panel">
